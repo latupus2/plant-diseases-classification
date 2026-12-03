@@ -37,3 +37,10 @@ def test_smoke_test_uses_onnx() -> None:
     config = load_config("smoke_test")
     assert config.inference.backend == "onnx"
     assert config.data.image_size == 256
+
+
+def test_tensorrt_export_config_has_container_defaults() -> None:
+    config = load_config("export_tensorrt")
+    assert config.export.input_name == "input"
+    assert config.export.docker_trtexec.endswith("trtexec")
+    assert config.export.min_batch == 1

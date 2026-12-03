@@ -173,6 +173,7 @@ def run_training(cfg: DictConfig) -> Dict[str, Any]:
             class_space=class_space,
             client=client,
             run_id=run_id,
+            preserve_exports=False,
         )
         metadata_file = Path(cfg.paths.metadata_file)
         log_artifacts(client, run_id, [metadata_file], "model")

@@ -112,7 +112,7 @@ cd backend && npm test && cd ..
 
 ### Данные и DVC
 
-DVC уже инициализирован; локальный remote настраивается в `.dvc/config` (в текущем окружении — `S:\Code\NSU\DeadLeaf\dvc-storage`). После клонирования:
+DVC уже инициализирован; локальный remote настраивается в `.dvc/config` (по умолчанию `../../dvc-storage` относительно `.dvc`; в текущем окружении это `S:\Code\NSU\DeadLeaf\dvc-storage`). После клонирования:
 
 ```bash
 poetry run dvc pull
@@ -189,7 +189,7 @@ poetry run pdc export-tensorrt --config_name=export_tensorrt
 # artifacts/tensorrt/model.plan
 ```
 
-Точность (`fp16/fp32/int8`), профили batch и workspace задаются в `configs/export/tensorrt.yaml`. Версия TensorRT в контейнере должна совпадать с версией Triton (в репозитории — `25.01`).
+Если `trtexec` не найден в `PATH`, команда запускает его в образе `nvcr.io/nvidia/tensorrt:25.01-py3` с `--gpus all`; путь внутри контейнера задаётся `export.docker_trtexec`, образ — `export.docker_image`. Точность (`fp16/fp32/int8`), профили batch и workspace задаются в `configs/export/tensorrt.yaml`. Версия TensorRT в контейнере должна совпадать с версией Triton (в репозитории — `25.01`).
 
 ### Triton repository
 
@@ -210,11 +210,14 @@ poetry run pdc build-triton-repo --config_name=build_triton_repo \
 cp deploy/.env.example deploy/.env
 docker compose -f deploy/docker-compose.yml up --build
 
-# GPU/TensorRT-вариант
+# GPU/TensorRT-вариант: сначала соберите TensorRT-репозиторий
+poetry run pdc build-triton-repo --config_name=build_triton_repo \
+  triton=tensorrt paths.triton_repo_dir=artifacts/triton_repo_tensorrt
+# в deploy/.env: TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up --build
 ```
 
-Поднимаются Redis, MLflow (`127.0.0.1:8080`), Triton (`8000–8002`), API (`8081`), worker и UI (`80`). Перед запуском должен существовать `artifacts/triton_repo` и `data/classes/classes.json`; API/worker монтируют каталог классов только для чтения.
+Поднимаются Redis, MLflow (`127.0.0.1:8080`), Triton (`8000–8002`), API (`8081`), worker и UI (`80`). Перед запуском должен существовать `artifacts/triton_repo` и `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json` (только для чтения).
 
 ## Infer
 

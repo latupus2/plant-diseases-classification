@@ -16,7 +16,11 @@ from plant_diseases_classification.data.labels import ClassSpace, load_class_spa
 from plant_diseases_classification.data.manifest import make_dataset, seed_worker
 from plant_diseases_classification.models.resnet50_twohead import load_model_from_checkpoint
 from plant_diseases_classification.paths import ensure_directory
-from plant_diseases_classification.training.metadata import build_metadata, write_metadata
+from plant_diseases_classification.training.metadata import (
+    build_metadata,
+    read_metadata,
+    write_metadata,
+)
 from plant_diseases_classification.training.metrics import (
     compute_classification_metrics,
     top_confusions,
@@ -91,6 +95,7 @@ def evaluate_checkpoint(
     client=None,
     run_id: Optional[str] = None,
     write_model_card: bool = True,
+    preserve_exports: bool = True,
 ) -> Dict[str, Any]:
     checkpoint_path = Path(checkpoint)
     if not checkpoint_path.is_file():
@@ -138,13 +143,21 @@ def evaluate_checkpoint(
     artifacts.extend([metrics_file, confusion_file])
 
     if write_model_card:
+        metadata_path = Path(cfg.paths.metadata_file)
+        existing = read_metadata(metadata_path)
         metadata = build_metadata(
             cfg,
             space,
             metrics=metrics,
             checkpoint=str(checkpoint_path),
         )
-        write_metadata(metadata, Path(cfg.paths.metadata_file))
+        if (
+            preserve_exports
+            and existing.get("exports")
+            and existing.get("checkpoint") == str(checkpoint_path)
+        ):
+            metadata["exports"] = existing["exports"]
+        write_metadata(metadata, metadata_path)
 
     if client is not None and run_id:
         log_metrics(

@@ -1,0 +1,34 @@
+# Build context for deploy/Dockerfile.api and deploy/Dockerfile.worker.
+# Keep the context small: data, models and node_modules are never baked into images.
+.git
+.gitignore
+.dvc
+.dvcignore
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+coverage.xml
+htmlcov
+data
+artifacts
+plots
+mlruns
+mlflow.db
+mlflow.db-*
+node_modules
+frontend
+backend/node_modules
+backend/data
+backend/uploads
+*.log
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+!backend/.env.example
+!frontend/.env.example

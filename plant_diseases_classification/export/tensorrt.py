@@ -21,10 +21,16 @@ def _shape(name: str, batch: int, image_size: int) -> str:
     return f"{name}:{int(batch)}x3x{int(image_size)}x{int(image_size)}"
 
 
-def _trtexec_arguments(cfg: DictConfig, *, onnx_path: str, engine_path: str) -> List[str]:
+def _trtexec_arguments(
+    cfg: DictConfig,
+    *,
+    onnx_path: str,
+    engine_path: str,
+    executable: str = "trtexec",
+) -> List[str]:
     image_size = int(cfg.data.image_size)
     arguments = [
-        "trtexec",
+        str(executable),
         f"--onnx={onnx_path}",
         f"--saveEngine={engine_path}",
         f"--minShapes={_shape(str(cfg.export.input_name), int(cfg.export.min_batch), image_size)}",
@@ -51,8 +57,8 @@ def _run_local(cfg: DictConfig, onnx_file: Path, engine_file: Path) -> None:
         cfg,
         onnx_path=str(onnx_file),
         engine_path=str(engine_file),
+        executable=resolved,
     )
-    arguments[0] = resolved
     subprocess.run(arguments, check=True)
 
 
@@ -66,6 +72,7 @@ def _run_docker(cfg: DictConfig, onnx_file: Path, engine_file: Path) -> None:
         cfg,
         onnx_path="/onnx/model.onnx",
         engine_path="/trt/model.plan",
+        executable=str(cfg.export.get("docker_trtexec", "trtexec")),
     )
     command = [
         docker,

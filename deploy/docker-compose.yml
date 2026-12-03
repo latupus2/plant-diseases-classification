@@ -85,6 +85,7 @@ services:
     volumes:
       - uploads:/data/uploads
       - ../data/classes/classes.json:/app/data/classes/classes.json:ro
+      - ../artifacts/model_metadata.json:/app/artifacts/model_metadata.json:ro
     depends_on:
       redis:
         condition: service_healthy
