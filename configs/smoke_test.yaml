@@ -1,0 +1,10 @@
+defaults:
+  - /paths: default
+  - /data: default
+  - /inference: default
+  - _self_
+
+image: null
+
+inference:
+  backend: onnx

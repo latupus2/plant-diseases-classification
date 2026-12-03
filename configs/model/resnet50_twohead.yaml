@@ -1,0 +1,10 @@
+name: resnet50_twohead
+version: '2026.2'
+num_crops: 26
+num_conditions: 137
+image_size: 256
+dropout_crop: 0.2
+dropout_condition: 0.3
+gem_p: 3.0
+in_channels: 3
+init_checkpoint: null

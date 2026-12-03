@@ -1,0 +1,301 @@
+# Классификация болезней растений по фото листа
+
+**Версия:** 0.2 · **Компоненты:** ML, backend, frontend, worker, Triton
+
+Рабочее название репозитория — `PlantDiseasesClassification`. Это полный монорепозиторий проекта: данные и DVC, обучение на PyTorch Lightning, эксперименты в MLflow, экспорт в ONNX/TensorRT, инференс через Triton Inference Server, Express API, Redis-worker и React-интерфейс.
+
+## Постановка задачи
+
+Разрабатывается система автоматической диагностики болезней растений по фотографии листа: пользователь загружает снимок листа (сделанный на телефон или веб-камеру), система классифицирует его по типу заболевания (или отмечает лист как здоровый) и выдаёт вероятность каждого класса. Задача актуальна для сельского хозяйства: ранняя диагностика заболеваний позволяет фермерам вовремя принять меры (обработка, карантин, замена культуры) и снизить потери урожая, при этом не у каждого фермера есть доступ к агроному — мобильное/веб-приложение с моделью может частично закрыть эту потребность.
+
+В реализации модель решает две совместные задачи: определяет культуру (26 классов) и состояние/болезнь (137 классов), а итоговый ответ формируется как совместное распределение «культура × состояние». Это снижает число бессмысленных пар (например, болезнь томата на фото яблони) и даёт пользователю одновременно культуру, болезнь и уверенность.
+
+## Формат входных и выходных данных
+
+**Вход:** одно цветное RGB-изображение листа растения (JPEG/PNG), сделанное в полевых условиях — произвольного разрешения и освещения. Backend принимает квадратный JPEG одного из разрешённых размеров (`256×256`, `512×512`, `1024×1024`), после чего worker приводит изображение к `256×256`: короткая сторона масштабируется до 256, выполняется центральный кроп, нормализация статистиками ImageNet и формируется тензор `[3, 256, 256]`. EXIF-ориентация применяется при чтении файла.
+
+**Выход:** вектор вероятностей по 137 классам, совместная вероятность культуры и состояния, `top_k` ближайших классов и служебные поля. Ответ API содержит `label` в формате `crop___condition`, `crop.id`, `condition.id`, `condition.is_healthy`, `confidence`, `warnings` и `inference_ms`. Если уверенность ниже порога, API возвращает `unsupported` — изображение не относится к известным культурам или слишком неинформативно.
+
+## Метрики
+
+Основная метрика — **macro F1-score** (усреднённая по классам, а не по объектам), так как датасет несбалансирован. Дополнительно отслеживаются accuracy, top-3 accuracy, accuracy по культуре, expected calibration error (ECE), confusion matrix и per-class F1, чтобы видеть, какие болезни модель путает между собой. Все графики обучения и тестирования сохраняются в `plots/` и логируются в MLflow.
+
+Ориентир по качеству на тестовой выборке (reference-конфигурация ResNet-50 two-head): accuracy `0.9382`, macro-F1 `0.8956`, top-3 `0.9854`, crop accuracy `0.9890`, ECE `0.0154`. Порог `ok` для serving-варианта — `0.8718`.
+
+## Валидация
+
+Используется зафиксированный стратифицированный split `80/10/10` (`train/val/test`), построенный с учётом near-duplicate cluster: изображения одного растения/партии не должны одновременно попадать в train и test. Split хранится в `data/splits/split.csv` и версионируется через DVC, поэтому все запуски сравнимы между собой. Валидационная выборка используется для early stopping и выбора чекпоинта, тестовая — только для финальной оценки и отчёта.
+
+Для устойчивости к дисбалансу применяются взвешенная сумма лоссов двух голов, label smoothing и аугментации (RandomResizedCrop, horizontal flip, rotation, ColorJitter). EMA-веса модели сохраняются в каждом чекпоинте и используются при валидации, экспорте и финальной оценке.
+
+## Данные
+
+Источник — подготовленный датасет `merged_output4` (138 исходных классов, 231 519 изображений). Для serving-пространства исключён класс `Squash___powdery_mildew`, четыре исходных имени приведены к каноническим:
+
+| Исходная метка            | Каноническая метка             |
+| ------------------------- | ------------------------------ |
+| `Apple___rust`            | `apple___cedar_apple_rust`     |
+| `Corn___rust`             | `corn___common_rust`           |
+| `Rice___bacterial_blight` | `rice___bacterial_leaf_blight` |
+| `Rice___blast`            | `rice___leaf_blast`            |
+
+Итог: **137 классов, 26 культур, 227 950 изображений** (train 181 797 / val 23 118 / test 23 035). Исходные имена сохраняются в `dataset_label` внутри `classes.json` для трассировки. Основные риски — дисбаланс классов, шумная разметка и корреляция фона с классом; поэтому в отчётности есть per-class метрики и top-confusions, а split учитывает near-duplicates.
+
+Данные и производные манифесты не коммитятся в Git: они отслеживаются DVC. `download_data()` внутри `train`/`infer` вызывает `dvc pull` через Python API, а при отсутствии DVC-remote использует локальный архив, заданный через `PDC_DATASET_ARCHIVE` или `PDC_DATASET_ARCHIVE_URL`.
+
+## Моделирование
+
+### Бейзлайн
+
+Бейзлайном служит компактная CNN, обучаемая с нуля: несколько свёрточных блоков, global average pooling и линейный классификатор. Он показывает качество без transfer learning и без специальной борьбы с дисбалансом и задаёт нижнюю границу для сравнения с финальной моделью.
+
+### Основная модель
+
+Основная модель — **ResNet-50 two-head** с двумя головами:
+
+- crop head: `GlobalAveragePooling(f4) → Dropout → Linear(2048, 26)`;
+- condition head: `GeM(f3) ⊕ GlobalAveragePooling(f4) → LayerNorm(3072) → Dropout → Linear(3072, 137)`.
+
+Веса инициализируются с ImageNet-чекпоинта (если задан `model.init_checkpoint`), затем fine-tuning идёт с AdamW, cosine-расписанием и label smoothing. Реализация совместима с reference-чекпоинтами и контрактом serving: на выходе две логит-матрицы, температуры `0.6703200460356393` (crop) и `0.8187307530779818` (condition), затем совместные вероятности и статус `ok/uncertain/unsupported`.
+
+Обучение — PyTorch Lightning: `LightningModule`, `LightningDataModule`, `ModelCheckpoint`, `EarlyStopping`, `LearningRateMonitor`, EMA-callback и callback для графиков. Гиперпараметры и пути вынесены в Hydra-конфиги `configs/`, без магических констант в коде.
+
+## Внедрение
+
+Модель разворачивается как веб-приложение с разделением на frontend, backend, worker и inference-сервер:
+
+- **Frontend** — React SPA: загрузка/кроп фото, polling статуса, результат с топ-классами и предупреждениями, локальная история проверок.
+- **Backend** — Express API: принимает multipart `file`, проверяет JPEG и размер, сохраняет файл, ставит задачу в Redis и отдаёт `202`; consumer переносит результат worker-а в Redis-отчёт.
+- **Worker** — Python-процесс: читает `q:jobs`, вызывает Triton по HTTP, публикует результат в `q:results`, поддерживает retry/dead-letter и heartbeat.
+- **Triton** — inference-сервер с ONNX CPU-конфигурацией по умолчанию и TensorRT GPU-override; model repository генерируется командой `pdc build-triton-repo`.
+- **MLflow** — трекинг экспериментов на `127.0.0.1:8080`, артефакты и графики в `plots/`.
+
+Контракт API:
+
+| Метод  | Путь                      | Ответ                                           |
+| ------ | ------------------------- | ----------------------------------------------- |
+| `POST` | `/api/v1/predictions`     | `202 {request_id, status, report_url}`          |
+| `GET`  | `/api/v1/predictions/:id` | `processing / completed / unsupported / failed` |
+| `GET`  | `/api/v1/model`           | имя, версия, форматы, размеры, TTL              |
+| `GET`  | `/api/v1/classes`         | каталог `crops[]` и `conditions[]`              |
+
+Порты по умолчанию: backend `8081`, MLflow `8080`, Triton `8000/8001/8002`, Redis `6379`, frontend dev `5173`, frontend prod `80`.
+
+## Setup
+
+Требования: Python `3.11–3.12`, Poetry `>=2.0`, Node.js `24+`, Docker Desktop (для Triton/TensorRT), NVIDIA Container Toolkit — только для GPU-варианта TensorRT.
+
+```bash
+git clone <repository-url>
+cd PlantDiseasesClassification
+
+# Python-зависимости проекта ставятся в .venv рядом с репозиторием
+poetry config virtualenvs.in-project true --local
+poetry install
+
+# Node-зависимости
+cd backend && npm ci && cd ..
+cd frontend && npm ci && cd ..
+
+# Хуки
+poetry run pre-commit install
+```
+
+Проверка качества:
+
+```bash
+poetry run pre-commit run -a
+poetry run pytest -q
+cd frontend && npm run check && cd ..
+cd backend && npm test && cd ..
+```
+
+### Данные и DVC
+
+DVC уже инициализирован; локальный remote настраивается в `.dvc/config` (в текущем окружении — `S:\Code\NSU\DeadLeaf\dvc-storage`). После клонирования:
+
+```bash
+poetry run dvc pull
+```
+
+Если remote недоступен, укажите локальный архив:
+
+```bash
+export PDC_DATASET_ARCHIVE=/path/to/merged_dataset.rar   # Windows: $env:PDC_DATASET_ARCHIVE=...
+poetry run pdc prepare-data
+```
+
+`prepare-data` проверяет целостность, строит `data/splits/manifest.csv`, `data/classes/classes.json` и `data/splits/stats.json`. Команда идемпотентна; `--force` перезаписывает производные файлы.
+
+## Train
+
+Fast-режим — режим по умолчанию: по 24 изображения на класс для train и по 8 для val, 3 эпохи. Он нужен для быстрой проверки пайплайна; full-режим использует весь split и 30 эпох.
+
+```bash
+# MLflow-сервер (в отдельном терминале)
+poetry run mlflow server \
+  --host 127.0.0.1 --port 8080 \
+  --backend-store-uri sqlite:///mlflow.db \
+  --default-artifact-root ./mlruns
+
+# Быстрое обучение
+poetry run pdc train --config_name=train/fast
+
+# Полное обучение
+poetry run pdc train --config_name=train/full
+
+# Переопределения через Hydra
+poetry run pdc train --config_name=train/fast \
+  trainer.max_epochs=1 data.max_images_per_class=8
+```
+
+`train` сам вызывает `download_data()`/DVC pull и `prepare-data`, если данных или манифеста нет. В MLflow логируются:
+
+- все гиперпараметры и полный Hydra-конфиг;
+- git commit ID и признак dirty-дерева;
+- loss, accuracy, macro-F1, top-3, crop accuracy, ECE по эпохам;
+- графики `training_loss_and_metrics.png`, `loss_curves.png`, `validation_metrics.png`, `learning_rate.png`;
+- тестовые `confusion_matrix.png`, `reliability_diagram.png`, `per_class_f1.png`, `top_confusions.png`, `test_metrics.json`.
+
+Чекпоинты: `artifacts/checkpoints/best.ckpt` (EMA-веса) и `last.ckpt`. Метаданные модели — `artifacts/model_metadata.json`.
+
+Оценка отдельно:
+
+```bash
+poetry run pdc evaluate --config_name=evaluate \
+  checkpoint=artifacts/checkpoints/best.ckpt
+```
+
+## Production preparation
+
+Пайплайн: `best.ckpt → ONNX → TensorRT (опционально) → Triton repository → Docker Compose`.
+
+### ONNX
+
+```bash
+poetry run pdc export-onnx --config_name=export_onnx \
+  checkpoint=artifacts/checkpoints/best.ckpt
+# artifacts/onnx/model.onnx
+```
+
+Экспорт проверяет численное совпадение ONNX и PyTorch на одном батче; расхождения выше `atol/rtol` из конфига останавливают пайплайн.
+
+### TensorRT
+
+TensorRT-сборка выполняется `trtexec` локально либо в контейнере NVIDIA (нужен Docker с GPU):
+
+```bash
+poetry run pdc export-tensorrt --config_name=export_tensorrt
+# artifacts/tensorrt/model.plan
+```
+
+Точность (`fp16/fp32/int8`), профили batch и workspace задаются в `configs/export/tensorrt.yaml`. Версия TensorRT в контейнере должна совпадать с версией Triton (в репозитории — `25.01`).
+
+### Triton repository
+
+```bash
+# ONNX CPU (по умолчанию)
+poetry run pdc build-triton-repo --config_name=build_triton_repo
+
+# TensorRT GPU
+poetry run pdc build-triton-repo --config_name=build_triton_repo \
+  triton=tensorrt
+```
+
+Команда создаёт `artifacts/triton_repo/plant_disease/config.pbtxt`, версию `1/model.onnx` (или `model.plan`) и копию `classes.json`.
+
+### Docker Compose
+
+```bash
+cp deploy/.env.example deploy/.env
+docker compose -f deploy/docker-compose.yml up --build
+
+# GPU/TensorRT-вариант
+docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up --build
+```
+
+Поднимаются Redis, MLflow (`127.0.0.1:8080`), Triton (`8000–8002`), API (`8081`), worker и UI (`80`). Перед запуском должен существовать `artifacts/triton_repo` и `data/classes/classes.json`; API/worker монтируют каталог классов только для чтения.
+
+## Infer
+
+### CLI
+
+```bash
+# Через Triton (по умолчанию)
+poetry run pdc infer --config_name=infer/triton \
+  image=path/to/leaf.jpg
+
+# Через ONNX Runtime, без Triton
+poetry run pdc infer --config_name=infer/onnx \
+  image=path/to/leaf.jpg
+
+# Быстрый smoke-test на первом изображении тестового split
+poetry run pdc smoke-test
+```
+
+CLI печатает JSON с `status`, `label`, `crop_id`, `condition_id`, вероятностями `top_k`, `warnings` и `inference_ms`.
+
+### Triton HTTP
+
+```bash
+curl -X POST http://127.0.0.1:8000/v2/models/plant_disease/infer \
+  -H 'Content-Type: application/json' \
+  -d '{"inputs":[{"name":"input","shape":[1,3,256,256],"datatype":"FP32","data":[...]}]}'
+```
+
+Клиентская обёртка находится в `plant_diseases_classification/inference/triton_backend.py`; она проверяет `is_server_live()` и `is_model_ready()` перед первым запросом.
+
+### Web API
+
+```bash
+curl -F 'file=@leaf-512x512.jpg' http://127.0.0.1:8081/api/v1/predictions
+# {"request_id":"...","status":"processing","report_url":"/api/v1/predictions/..."}
+
+curl http://127.0.0.1:8081/api/v1/predictions/<request_id>
+curl http://127.0.0.1:8081/api/v1/model
+curl http://127.0.0.1:8081/api/v1/classes
+```
+
+Frontend в dev-режиме проксирует `/api` на `http://localhost:8081`:
+
+```bash
+cd frontend
+npm run dev        # http://localhost:5173
+npm run dev:mock   # MSW-моки без backend
+```
+
+### Worker
+
+```bash
+# Локально, с Triton на 127.0.0.1:8000
+poetry run pdc serve-worker
+
+# Один цикл (для отладки)
+poetry run pdc serve-worker --once=true
+```
+
+Worker читает `q:jobs`, проверяет актуальность отчёта, вызывает Triton, публикует результат в `q:results`, повторяет до 3 раз и отправляет неисправимые задачи в dead-letter. Heartbeat доступен по ключу `worker:heartbeat`.
+
+## Структура репозитория
+
+```
+configs/                         Hydra-конфиги (paths, data, model, trainer, export, triton, worker)
+plant_diseases_classification/   ML-пакет
+  data/                          DVC-загрузка, классы, манифест, transforms
+  models/                        ResNet-50 two-head и LightningModule
+  training/                      train/evaluate, EMA, метрики, графики, MLflow
+  export/                        ONNX, TensorRT, Triton repository
+  inference/                     препроцессинг, Triton/ONNX clients, Predictor
+  worker/                        Redis queue, jobs, results, service
+backend/                         Express API + Redis consumer
+frontend/                        React SPA
+deploy/                          Dockerfiles, compose, GPU override
+data/                            DVC-метаданные и производные файлы (raw/splits/classes)
+plots/                           графики обучения и тестов
+tests/                           pytest
+commands.py                      единая точка входа CLI (Fire + Hydra Compose API)
+```
+
+## Лицензия и ограничения
+
+Изображения и веса не коммитятся в Git. Результат классификации носит справочный характер и не заменяет консультацию агронома. TensorRT-исполнение требует NVIDIA GPU и Container Toolkit; ONNX CPU остаётся рабочим fallback-вариантом.

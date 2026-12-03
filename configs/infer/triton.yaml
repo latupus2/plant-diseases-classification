@@ -1,0 +1,10 @@
+# @package _global_
+
+defaults:
+  - /paths: default
+  - /data: default
+  - /inference: default
+  - _self_
+
+inference:
+  backend: triton

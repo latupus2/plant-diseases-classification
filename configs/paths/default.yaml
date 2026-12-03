@@ -1,0 +1,12 @@
+project_root: ''
+data_dir: ${paths.project_root}/data
+raw_dir: ${paths.data_dir}/raw
+splits_dir: ${paths.data_dir}/splits
+classes_dir: ${paths.data_dir}/classes
+artifacts_dir: ${paths.project_root}/artifacts
+checkpoints_dir: ${paths.artifacts_dir}/checkpoints
+onnx_dir: ${paths.artifacts_dir}/onnx
+tensorrt_dir: ${paths.artifacts_dir}/tensorrt
+triton_repo_dir: ${paths.artifacts_dir}/triton_repo
+metadata_file: ${paths.artifacts_dir}/model_metadata.json
+plots_dir: ${paths.project_root}/plots

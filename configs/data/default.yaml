@@ -1,0 +1,27 @@
+raw_dataset: ${paths.raw_dir}/merged_dataset
+split_file: ${paths.splits_dir}/split.csv
+manifest_file: ${paths.splits_dir}/manifest.csv
+classes_file: ${paths.classes_dir}/classes.json
+classes_v2_file: ${paths.classes_dir}/classes_v2.json
+stats_file: ${paths.splits_dir}/stats.json
+archive_path: ${oc.env:PDC_DATASET_ARCHIVE,""}
+archive_url: ${oc.env:PDC_DATASET_ARCHIVE_URL,""}
+image_size: 256
+batch_size: 32
+num_workers: 4
+pin_memory: true
+seed: 42
+max_images_per_class: null
+max_eval_images_per_class: null
+train_fraction: 1.0
+val_fraction: 1.0
+mean: [0.485, 0.456, 0.406]
+std: [0.229, 0.224, 0.225]
+augmentation:
+  random_resized_crop_scale: [0.7, 1.0]
+  random_resized_crop_ratio: [0.75, 1.3333333333]
+  horizontal_flip_probability: 0.5
+  rotation_degrees: 15.0
+  brightness: 0.15
+  contrast: 0.15
+  saturation: 0.15

@@ -1,0 +1,8 @@
+docker_image: nvcr.io/nvidia/tensorrt:25.01-py3
+trtexec: trtexec
+precision: fp16
+workspace_mb: 4096
+min_batch: 1
+opt_batch: 8
+max_batch: 32
+use_gpu: true

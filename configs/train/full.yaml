@@ -1,0 +1,15 @@
+# @package _global_
+
+defaults:
+  - /paths: default
+  - /data: full
+  - /model: resnet50_twohead
+  - /trainer: full
+  - /mlflow: default
+  - /training: default
+  - /inference: default
+  - _self_
+
+training:
+  mode: full
+  run_name_prefix: pdc-full

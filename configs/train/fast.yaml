@@ -1,0 +1,15 @@
+# @package _global_
+
+defaults:
+  - /paths: default
+  - /data: fast
+  - /model: resnet50_twohead
+  - /trainer: fast
+  - /mlflow: default
+  - /training: default
+  - /inference: default
+  - _self_
+
+training:
+  mode: fast
+  run_name_prefix: pdc-fast

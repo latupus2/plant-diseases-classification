@@ -1,0 +1,9 @@
+defaults:
+  - /paths: default
+  - /data: default
+  - /model: resnet50_twohead
+  - /export: onnx
+  - /inference: default
+  - _self_
+
+checkpoint: ${paths.checkpoints_dir}/best.ckpt

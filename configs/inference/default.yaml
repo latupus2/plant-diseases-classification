@@ -1,0 +1,20 @@
+backend: triton
+triton_url: ${oc.env:TRITON_URL,127.0.0.1:8000}
+model_name: plant_disease
+model_version: '1'
+top_k: 3
+input_size: 256
+input_name: input
+crop_output_name: crop_logits
+condition_output_name: condition_logits
+temperature_crop: 0.6703200460356393
+temperature_cond: 0.8187307530779818
+thresholds:
+  ok: 0.8718
+  uncertain: 0.8718
+warnings:
+  low_resolution_min_side: 384
+  blurry_laplacian_var: 80.0
+  too_dark_mean_brightness: 40.0
+onnx_model: ${paths.onnx_dir}/model.onnx
+device: cpu

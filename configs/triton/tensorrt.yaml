@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+backend: tensorrt
+platform: tensorrt_plan
+model_filename: model.plan
+device: gpu

@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+# Full mode uses every image in the frozen split.
+max_images_per_class: null
+max_eval_images_per_class: null

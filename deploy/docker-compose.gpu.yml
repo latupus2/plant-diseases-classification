@@ -1,0 +1,9 @@
+# GPU override for the Triton service.
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up --build
+#
+# Requires the NVIDIA Container Toolkit on the host. The TensorRT plan must be
+# built for the same TensorRT version as the Triton image (25.01 in the base file).
+services:
+  triton:
+    gpus: all

@@ -1,0 +1,101 @@
+"""Thin MLflow helpers built on the tracking client API."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional
+
+import mlflow
+from mlflow.entities import Param
+from mlflow.tracking import MlflowClient
+from omegaconf import DictConfig, OmegaConf
+
+LOGGER = logging.getLogger(__name__)
+
+
+def flatten_params(values: Mapping[str, Any], prefix: str = "") -> Dict[str, str]:
+    flattened: Dict[str, str] = {}
+    for key, value in values.items():
+        name = f"{prefix}.{key}" if prefix else str(key)
+        if isinstance(value, Mapping):
+            flattened.update(flatten_params(value, name))
+        elif isinstance(value, (list, tuple)):
+            flattened[name] = ",".join(str(item) for item in value)
+        elif value is None:
+            flattened[name] = "null"
+        else:
+            flattened[name] = str(value)
+    return flattened
+
+
+def create_run(
+    cfg: DictConfig,
+    run_name: str,
+    tags: Optional[Mapping[str, str]] = None,
+) -> tuple[MlflowClient, str]:
+    tracking_uri = str(cfg.mlflow.tracking_uri)
+    mlflow.set_tracking_uri(tracking_uri)
+    experiment_name = str(cfg.mlflow.experiment_name)
+    experiment = mlflow.get_experiment_by_name(experiment_name)
+    client = MlflowClient(tracking_uri=tracking_uri)
+    if experiment is None:
+        experiment_id = mlflow.create_experiment(experiment_name)
+    else:
+        experiment_id = experiment.experiment_id
+    run = client.create_run(
+        experiment_id=experiment_id,
+        run_name=run_name,
+        tags={key: str(value) for key, value in (tags or {}).items()},
+    )
+    run_id = run.info.run_id
+    config = OmegaConf.to_container(cfg, resolve=True)
+    try:
+        client.log_dict(run_id, config, "config.yaml")
+        params = [Param(str(key), str(value)) for key, value in flatten_params(config).items()]
+        client.log_batch(run_id, params=params)
+    except Exception:
+        LOGGER.exception("failed to log the Hydra configuration to MLflow")
+    return client, run_id
+
+
+def log_metrics(
+    client: MlflowClient,
+    run_id: str,
+    metrics: Mapping[str, Any],
+    *,
+    step: int = 0,
+) -> None:
+    for key, value in metrics.items():
+        if isinstance(value, bool):
+            client.log_metric(run_id, key, float(value), step=step)
+        elif isinstance(value, (int, float)):
+            client.log_metric(run_id, key, float(value), step=step)
+
+
+def log_artifacts(
+    client: MlflowClient,
+    run_id: str,
+    paths: list[Path],
+    artifact_path: str,
+) -> None:
+    for path in paths:
+        if path.exists():
+            client.log_artifact(run_id, str(path), artifact_path=artifact_path)
+
+
+def log_directory(
+    client: MlflowClient,
+    run_id: str,
+    directory: Path,
+    artifact_path: str,
+) -> None:
+    if directory.exists():
+        client.log_artifacts(run_id, str(directory), artifact_path=artifact_path)
+
+
+def finish_run(client: MlflowClient, run_id: str, status: str = "FINISHED") -> None:
+    try:
+        client.set_terminated(run_id, status=status)
+    except Exception:
+        LOGGER.exception("failed to finish the MLflow run")

@@ -1,0 +1,4 @@
+model_name: plant_disease
+max_batch_size: 32
+device: cpu
+strict_model_config: true

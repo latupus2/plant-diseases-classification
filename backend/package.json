@@ -1,0 +1,24 @@
+{
+  "name": "plant-disease-api",
+  "version": "1.0.0",
+  "description": "Plant leaf recognition API: upload jpg -> queue -> Triton-backed worker -> result",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node test/e2e.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.1",
+    "redis": "^4.7.0"
+  },
+  "devDependencies": {
+    "jpeg-js": "^0.4.4"
+  }
+}

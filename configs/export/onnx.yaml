@@ -1,0 +1,8 @@
+opset: 17
+dynamic_batch: true
+batch_size: 1
+input_name: input
+crop_output_name: crop_logits
+condition_output_name: condition_logits
+atol: 0.0001
+rtol: 0.0001

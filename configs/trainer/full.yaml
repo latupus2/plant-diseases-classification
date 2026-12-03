@@ -1,0 +1,6 @@
+defaults:
+  - default
+  - _self_
+
+max_epochs: 30
+early_stopping_patience: 8

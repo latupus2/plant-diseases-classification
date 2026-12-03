@@ -1,0 +1,5 @@
+tracking_uri: http://127.0.0.1:8080
+experiment_name: plant-diseases-classification
+run_name_prefix: pdc
+log_model: false
+log_checkpoint: true

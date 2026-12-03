@@ -1,0 +1,1372 @@
+{
+  "version": "2026.2",
+  "source_dataset": "merged_output4",
+  "excluded_labels": ["Squash___powdery_mildew"],
+  "crops": [
+    {
+      "id": "apple",
+      "name_en": "Apple",
+      "name_ru": "Apple"
+    },
+    {
+      "id": "bell_pepper",
+      "name_en": "Bell Pepper",
+      "name_ru": "Bell Pepper"
+    },
+    {
+      "id": "black_pepper",
+      "name_en": "Black Pepper",
+      "name_ru": "Black Pepper"
+    },
+    {
+      "id": "blueberry",
+      "name_en": "Blueberry",
+      "name_ru": "Blueberry"
+    },
+    {
+      "id": "cashew",
+      "name_en": "Cashew",
+      "name_ru": "Cashew"
+    },
+    {
+      "id": "cassava",
+      "name_en": "Cassava",
+      "name_ru": "Cassava"
+    },
+    {
+      "id": "cherry",
+      "name_en": "Cherry",
+      "name_ru": "Cherry"
+    },
+    {
+      "id": "citrus",
+      "name_en": "Citrus",
+      "name_ru": "Citrus"
+    },
+    {
+      "id": "coffee",
+      "name_en": "Coffee",
+      "name_ru": "Coffee"
+    },
+    {
+      "id": "corn",
+      "name_en": "Corn",
+      "name_ru": "Corn"
+    },
+    {
+      "id": "cotton",
+      "name_en": "Cotton",
+      "name_ru": "Cotton"
+    },
+    {
+      "id": "cucumber",
+      "name_en": "Cucumber",
+      "name_ru": "Cucumber"
+    },
+    {
+      "id": "grape",
+      "name_en": "Grape",
+      "name_ru": "Grape"
+    },
+    {
+      "id": "mango",
+      "name_en": "Mango",
+      "name_ru": "Mango"
+    },
+    {
+      "id": "peach",
+      "name_en": "Peach",
+      "name_ru": "Peach"
+    },
+    {
+      "id": "potato",
+      "name_en": "Potato",
+      "name_ru": "Potato"
+    },
+    {
+      "id": "raspberry",
+      "name_en": "Raspberry",
+      "name_ru": "Raspberry"
+    },
+    {
+      "id": "rice",
+      "name_en": "Rice",
+      "name_ru": "Rice"
+    },
+    {
+      "id": "rose",
+      "name_en": "Rose",
+      "name_ru": "Rose"
+    },
+    {
+      "id": "soybean",
+      "name_en": "Soybean",
+      "name_ru": "Soybean"
+    },
+    {
+      "id": "strawberry",
+      "name_en": "Strawberry",
+      "name_ru": "Strawberry"
+    },
+    {
+      "id": "sugarcane",
+      "name_en": "Sugarcane",
+      "name_ru": "Sugarcane"
+    },
+    {
+      "id": "tea",
+      "name_en": "Tea",
+      "name_ru": "Tea"
+    },
+    {
+      "id": "tomato",
+      "name_en": "Tomato",
+      "name_ru": "Tomato"
+    },
+    {
+      "id": "watermelon",
+      "name_en": "Watermelon",
+      "name_ru": "Watermelon"
+    },
+    {
+      "id": "wheat",
+      "name_en": "Wheat",
+      "name_ru": "Wheat"
+    }
+  ],
+  "conditions": [
+    {
+      "label": "apple___alternaria_leaf_spot",
+      "crop_id": "apple",
+      "condition_id": "alternaria_leaf_spot",
+      "is_healthy": false,
+      "name_en": "Alternaria Leaf Spot",
+      "name_ru": "Alternaria Leaf Spot",
+      "dataset_label": "Apple___alternaria_leaf_spot"
+    },
+    {
+      "label": "apple___black_rot",
+      "crop_id": "apple",
+      "condition_id": "black_rot",
+      "is_healthy": false,
+      "name_en": "Black Rot",
+      "name_ru": "Black Rot",
+      "dataset_label": "Apple___black_rot"
+    },
+    {
+      "label": "apple___brown_spot",
+      "crop_id": "apple",
+      "condition_id": "brown_spot",
+      "is_healthy": false,
+      "name_en": "Brown Spot",
+      "name_ru": "Brown Spot",
+      "dataset_label": "Apple___brown_spot"
+    },
+    {
+      "label": "apple___cedar_apple_rust",
+      "crop_id": "apple",
+      "condition_id": "cedar_apple_rust",
+      "is_healthy": false,
+      "name_en": "Cedar Apple Rust",
+      "name_ru": "Cedar Apple Rust",
+      "dataset_label": "Apple___rust"
+    },
+    {
+      "label": "apple___gray_spot",
+      "crop_id": "apple",
+      "condition_id": "gray_spot",
+      "is_healthy": false,
+      "name_en": "Gray Spot",
+      "name_ru": "Gray Spot",
+      "dataset_label": "Apple___gray_spot"
+    },
+    {
+      "label": "apple___healthy",
+      "crop_id": "apple",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Apple___healthy"
+    },
+    {
+      "label": "apple___scab",
+      "crop_id": "apple",
+      "condition_id": "scab",
+      "is_healthy": false,
+      "name_en": "Scab",
+      "name_ru": "Scab",
+      "dataset_label": "Apple___scab"
+    },
+    {
+      "label": "bell_pepper___bacterial_spot",
+      "crop_id": "bell_pepper",
+      "condition_id": "bacterial_spot",
+      "is_healthy": false,
+      "name_en": "Bacterial Spot",
+      "name_ru": "Bacterial Spot",
+      "dataset_label": "Bell_pepper___bacterial_spot"
+    },
+    {
+      "label": "bell_pepper___healthy",
+      "crop_id": "bell_pepper",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Bell_pepper___healthy"
+    },
+    {
+      "label": "bell_pepper___leaf_spot",
+      "crop_id": "bell_pepper",
+      "condition_id": "leaf_spot",
+      "is_healthy": false,
+      "name_en": "Leaf Spot",
+      "name_ru": "Leaf Spot",
+      "dataset_label": "Bell_pepper___leaf_spot"
+    },
+    {
+      "label": "black_pepper___healthy",
+      "crop_id": "black_pepper",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Black_pepper___healthy"
+    },
+    {
+      "label": "black_pepper___leaf_blight",
+      "crop_id": "black_pepper",
+      "condition_id": "leaf_blight",
+      "is_healthy": false,
+      "name_en": "Leaf Blight",
+      "name_ru": "Leaf Blight",
+      "dataset_label": "Black_pepper___leaf_blight"
+    },
+    {
+      "label": "black_pepper___yellow_mottle_virus",
+      "crop_id": "black_pepper",
+      "condition_id": "yellow_mottle_virus",
+      "is_healthy": false,
+      "name_en": "Yellow Mottle Virus",
+      "name_ru": "Yellow Mottle Virus",
+      "dataset_label": "Black_pepper___yellow_mottle_virus"
+    },
+    {
+      "label": "blueberry___healthy",
+      "crop_id": "blueberry",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Blueberry___healthy"
+    },
+    {
+      "label": "cashew___anthracnose",
+      "crop_id": "cashew",
+      "condition_id": "anthracnose",
+      "is_healthy": false,
+      "name_en": "Anthracnose",
+      "name_ru": "Anthracnose",
+      "dataset_label": "Cashew___anthracnose"
+    },
+    {
+      "label": "cashew___healthy",
+      "crop_id": "cashew",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Cashew___healthy"
+    },
+    {
+      "label": "cashew___leaf_miner",
+      "crop_id": "cashew",
+      "condition_id": "leaf_miner",
+      "is_healthy": false,
+      "name_en": "Leaf Miner",
+      "name_ru": "Leaf Miner",
+      "dataset_label": "Cashew___leaf_miner"
+    },
+    {
+      "label": "cashew___red_rust",
+      "crop_id": "cashew",
+      "condition_id": "red_rust",
+      "is_healthy": false,
+      "name_en": "Red Rust",
+      "name_ru": "Red Rust",
+      "dataset_label": "Cashew___red_rust"
+    },
+    {
+      "label": "cassava___bacterial_blight",
+      "crop_id": "cassava",
+      "condition_id": "bacterial_blight",
+      "is_healthy": false,
+      "name_en": "Bacterial Blight",
+      "name_ru": "Bacterial Blight",
+      "dataset_label": "Cassava___bacterial_blight"
+    },
+    {
+      "label": "cassava___brown_spot",
+      "crop_id": "cassava",
+      "condition_id": "brown_spot",
+      "is_healthy": false,
+      "name_en": "Brown Spot",
+      "name_ru": "Brown Spot",
+      "dataset_label": "Cassava___brown_spot"
+    },
+    {
+      "label": "cassava___brown_streak_disease",
+      "crop_id": "cassava",
+      "condition_id": "brown_streak_disease",
+      "is_healthy": false,
+      "name_en": "Brown Streak Disease",
+      "name_ru": "Brown Streak Disease",
+      "dataset_label": "Cassava___brown_streak_disease"
+    },
+    {
+      "label": "cassava___green_mite",
+      "crop_id": "cassava",
+      "condition_id": "green_mite",
+      "is_healthy": false,
+      "name_en": "Green Mite",
+      "name_ru": "Green Mite",
+      "dataset_label": "Cassava___green_mite"
+    },
+    {
+      "label": "cassava___green_mottle",
+      "crop_id": "cassava",
+      "condition_id": "green_mottle",
+      "is_healthy": false,
+      "name_en": "Green Mottle",
+      "name_ru": "Green Mottle",
+      "dataset_label": "Cassava___green_mottle"
+    },
+    {
+      "label": "cassava___healthy",
+      "crop_id": "cassava",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Cassava___healthy"
+    },
+    {
+      "label": "cassava___mosaic_virus",
+      "crop_id": "cassava",
+      "condition_id": "mosaic_virus",
+      "is_healthy": false,
+      "name_en": "Mosaic Virus",
+      "name_ru": "Mosaic Virus",
+      "dataset_label": "Cassava___mosaic_virus"
+    },
+    {
+      "label": "cherry___healthy",
+      "crop_id": "cherry",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Cherry___healthy"
+    },
+    {
+      "label": "cherry___powdery_mildew",
+      "crop_id": "cherry",
+      "condition_id": "powdery_mildew",
+      "is_healthy": false,
+      "name_en": "Powdery Mildew",
+      "name_ru": "Powdery Mildew",
+      "dataset_label": "Cherry___powdery_mildew"
+    },
+    {
+      "label": "citrus___black_spot",
+      "crop_id": "citrus",
+      "condition_id": "black_spot",
+      "is_healthy": false,
+      "name_en": "Black Spot",
+      "name_ru": "Black Spot",
+      "dataset_label": "Citrus___black_spot"
+    },
+    {
+      "label": "citrus___canker",
+      "crop_id": "citrus",
+      "condition_id": "canker",
+      "is_healthy": false,
+      "name_en": "Canker",
+      "name_ru": "Canker",
+      "dataset_label": "Citrus___canker"
+    },
+    {
+      "label": "citrus___greening",
+      "crop_id": "citrus",
+      "condition_id": "greening",
+      "is_healthy": false,
+      "name_en": "Greening",
+      "name_ru": "Greening",
+      "dataset_label": "Citrus___greening"
+    },
+    {
+      "label": "citrus___healthy",
+      "crop_id": "citrus",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Citrus___healthy"
+    },
+    {
+      "label": "coffee___cercospora",
+      "crop_id": "coffee",
+      "condition_id": "cercospora",
+      "is_healthy": false,
+      "name_en": "Cercospora",
+      "name_ru": "Cercospora",
+      "dataset_label": "Coffee___cercospora"
+    },
+    {
+      "label": "coffee___healthy",
+      "crop_id": "coffee",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Coffee___healthy"
+    },
+    {
+      "label": "coffee___miner",
+      "crop_id": "coffee",
+      "condition_id": "miner",
+      "is_healthy": false,
+      "name_en": "Miner",
+      "name_ru": "Miner",
+      "dataset_label": "Coffee___miner"
+    },
+    {
+      "label": "coffee___phoma",
+      "crop_id": "coffee",
+      "condition_id": "phoma",
+      "is_healthy": false,
+      "name_en": "Phoma",
+      "name_ru": "Phoma",
+      "dataset_label": "Coffee___phoma"
+    },
+    {
+      "label": "coffee___red_spider_mite",
+      "crop_id": "coffee",
+      "condition_id": "red_spider_mite",
+      "is_healthy": false,
+      "name_en": "Red Spider Mite",
+      "name_ru": "Red Spider Mite",
+      "dataset_label": "Coffee___red_spider_mite"
+    },
+    {
+      "label": "coffee___rust",
+      "crop_id": "coffee",
+      "condition_id": "rust",
+      "is_healthy": false,
+      "name_en": "Rust",
+      "name_ru": "Rust",
+      "dataset_label": "Coffee___rust"
+    },
+    {
+      "label": "corn___cercospora_gray_leaf_spot",
+      "crop_id": "corn",
+      "condition_id": "cercospora_gray_leaf_spot",
+      "is_healthy": false,
+      "name_en": "Cercospora Gray Leaf Spot",
+      "name_ru": "Cercospora Gray Leaf Spot",
+      "dataset_label": "Corn___cercospora_gray_leaf_spot"
+    },
+    {
+      "label": "corn___common_rust",
+      "crop_id": "corn",
+      "condition_id": "common_rust",
+      "is_healthy": false,
+      "name_en": "Common Rust",
+      "name_ru": "Common Rust",
+      "dataset_label": "Corn___rust"
+    },
+    {
+      "label": "corn___healthy",
+      "crop_id": "corn",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Corn___healthy"
+    },
+    {
+      "label": "corn___maize_lethal_necrosis",
+      "crop_id": "corn",
+      "condition_id": "maize_lethal_necrosis",
+      "is_healthy": false,
+      "name_en": "Maize Lethal Necrosis",
+      "name_ru": "Maize Lethal Necrosis",
+      "dataset_label": "Corn___maize_lethal_necrosis"
+    },
+    {
+      "label": "corn___maize_streak_virus",
+      "crop_id": "corn",
+      "condition_id": "maize_streak_virus",
+      "is_healthy": false,
+      "name_en": "Maize Streak Virus",
+      "name_ru": "Maize Streak Virus",
+      "dataset_label": "Corn___maize_streak_virus"
+    },
+    {
+      "label": "corn___northern_leaf_blight",
+      "crop_id": "corn",
+      "condition_id": "northern_leaf_blight",
+      "is_healthy": false,
+      "name_en": "Northern Leaf Blight",
+      "name_ru": "Northern Leaf Blight",
+      "dataset_label": "Corn___northern_leaf_blight"
+    },
+    {
+      "label": "cotton___bacterial_blight",
+      "crop_id": "cotton",
+      "condition_id": "bacterial_blight",
+      "is_healthy": false,
+      "name_en": "Bacterial Blight",
+      "name_ru": "Bacterial Blight",
+      "dataset_label": "Cotton___bacterial_blight"
+    },
+    {
+      "label": "cotton___curl_virus",
+      "crop_id": "cotton",
+      "condition_id": "curl_virus",
+      "is_healthy": false,
+      "name_en": "Curl Virus",
+      "name_ru": "Curl Virus",
+      "dataset_label": "Cotton___curl_virus"
+    },
+    {
+      "label": "cotton___fusarium_wilt",
+      "crop_id": "cotton",
+      "condition_id": "fusarium_wilt",
+      "is_healthy": false,
+      "name_en": "Fusarium Wilt",
+      "name_ru": "Fusarium Wilt",
+      "dataset_label": "Cotton___fusarium_wilt"
+    },
+    {
+      "label": "cotton___healthy",
+      "crop_id": "cotton",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Cotton___healthy"
+    },
+    {
+      "label": "cucumber___anthracnose",
+      "crop_id": "cucumber",
+      "condition_id": "anthracnose",
+      "is_healthy": false,
+      "name_en": "Anthracnose",
+      "name_ru": "Anthracnose",
+      "dataset_label": "Cucumber___anthracnose"
+    },
+    {
+      "label": "cucumber___bacterial_wilt",
+      "crop_id": "cucumber",
+      "condition_id": "bacterial_wilt",
+      "is_healthy": false,
+      "name_en": "Bacterial Wilt",
+      "name_ru": "Bacterial Wilt",
+      "dataset_label": "Cucumber___bacterial_wilt"
+    },
+    {
+      "label": "cucumber___downy_mildew",
+      "crop_id": "cucumber",
+      "condition_id": "downy_mildew",
+      "is_healthy": false,
+      "name_en": "Downy Mildew",
+      "name_ru": "Downy Mildew",
+      "dataset_label": "Cucumber___downy_mildew"
+    },
+    {
+      "label": "cucumber___gummy_stem_blight",
+      "crop_id": "cucumber",
+      "condition_id": "gummy_stem_blight",
+      "is_healthy": false,
+      "name_en": "Gummy Stem Blight",
+      "name_ru": "Gummy Stem Blight",
+      "dataset_label": "Cucumber___gummy_stem_blight"
+    },
+    {
+      "label": "cucumber___healthy",
+      "crop_id": "cucumber",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Cucumber___healthy"
+    },
+    {
+      "label": "grape___black_measles",
+      "crop_id": "grape",
+      "condition_id": "black_measles",
+      "is_healthy": false,
+      "name_en": "Black Measles",
+      "name_ru": "Black Measles",
+      "dataset_label": "Grape___black_measles"
+    },
+    {
+      "label": "grape___black_rot",
+      "crop_id": "grape",
+      "condition_id": "black_rot",
+      "is_healthy": false,
+      "name_en": "Black Rot",
+      "name_ru": "Black Rot",
+      "dataset_label": "Grape___black_rot"
+    },
+    {
+      "label": "grape___brown_spot",
+      "crop_id": "grape",
+      "condition_id": "brown_spot",
+      "is_healthy": false,
+      "name_en": "Brown Spot",
+      "name_ru": "Brown Spot",
+      "dataset_label": "Grape___brown_spot"
+    },
+    {
+      "label": "grape___healthy",
+      "crop_id": "grape",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Grape___healthy"
+    },
+    {
+      "label": "grape___leaf_blight",
+      "crop_id": "grape",
+      "condition_id": "leaf_blight",
+      "is_healthy": false,
+      "name_en": "Leaf Blight",
+      "name_ru": "Leaf Blight",
+      "dataset_label": "Grape___leaf_blight"
+    },
+    {
+      "label": "grape___mites",
+      "crop_id": "grape",
+      "condition_id": "mites",
+      "is_healthy": false,
+      "name_en": "Mites",
+      "name_ru": "Mites",
+      "dataset_label": "Grape___mites"
+    },
+    {
+      "label": "grape___powdery_mildew",
+      "crop_id": "grape",
+      "condition_id": "powdery_mildew",
+      "is_healthy": false,
+      "name_en": "Powdery Mildew",
+      "name_ru": "Powdery Mildew",
+      "dataset_label": "Grape___powdery_mildew"
+    },
+    {
+      "label": "mango___anthracnose",
+      "crop_id": "mango",
+      "condition_id": "anthracnose",
+      "is_healthy": false,
+      "name_en": "Anthracnose",
+      "name_ru": "Anthracnose",
+      "dataset_label": "Mango___anthracnose"
+    },
+    {
+      "label": "mango___bacterial_canker",
+      "crop_id": "mango",
+      "condition_id": "bacterial_canker",
+      "is_healthy": false,
+      "name_en": "Bacterial Canker",
+      "name_ru": "Bacterial Canker",
+      "dataset_label": "Mango___bacterial_canker"
+    },
+    {
+      "label": "mango___cutting_weevil",
+      "crop_id": "mango",
+      "condition_id": "cutting_weevil",
+      "is_healthy": false,
+      "name_en": "Cutting Weevil",
+      "name_ru": "Cutting Weevil",
+      "dataset_label": "Mango___cutting_weevil"
+    },
+    {
+      "label": "mango___die_back",
+      "crop_id": "mango",
+      "condition_id": "die_back",
+      "is_healthy": false,
+      "name_en": "Die Back",
+      "name_ru": "Die Back",
+      "dataset_label": "Mango___die_back"
+    },
+    {
+      "label": "mango___gall_midge",
+      "crop_id": "mango",
+      "condition_id": "gall_midge",
+      "is_healthy": false,
+      "name_en": "Gall Midge",
+      "name_ru": "Gall Midge",
+      "dataset_label": "Mango___gall_midge"
+    },
+    {
+      "label": "mango___healthy",
+      "crop_id": "mango",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Mango___healthy"
+    },
+    {
+      "label": "mango___powdery_mildew",
+      "crop_id": "mango",
+      "condition_id": "powdery_mildew",
+      "is_healthy": false,
+      "name_en": "Powdery Mildew",
+      "name_ru": "Powdery Mildew",
+      "dataset_label": "Mango___powdery_mildew"
+    },
+    {
+      "label": "mango___sooty_mould",
+      "crop_id": "mango",
+      "condition_id": "sooty_mould",
+      "is_healthy": false,
+      "name_en": "Sooty Mould",
+      "name_ru": "Sooty Mould",
+      "dataset_label": "Mango___sooty_mould"
+    },
+    {
+      "label": "peach___bacterial_spot",
+      "crop_id": "peach",
+      "condition_id": "bacterial_spot",
+      "is_healthy": false,
+      "name_en": "Bacterial Spot",
+      "name_ru": "Bacterial Spot",
+      "dataset_label": "Peach___bacterial_spot"
+    },
+    {
+      "label": "peach___healthy",
+      "crop_id": "peach",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Peach___healthy"
+    },
+    {
+      "label": "potato___bacterial_wilt",
+      "crop_id": "potato",
+      "condition_id": "bacterial_wilt",
+      "is_healthy": false,
+      "name_en": "Bacterial Wilt",
+      "name_ru": "Bacterial Wilt",
+      "dataset_label": "Potato___bacterial_wilt"
+    },
+    {
+      "label": "potato___early_blight",
+      "crop_id": "potato",
+      "condition_id": "early_blight",
+      "is_healthy": false,
+      "name_en": "Early Blight",
+      "name_ru": "Early Blight",
+      "dataset_label": "Potato___early_blight"
+    },
+    {
+      "label": "potato___healthy",
+      "crop_id": "potato",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Potato___healthy"
+    },
+    {
+      "label": "potato___late_blight",
+      "crop_id": "potato",
+      "condition_id": "late_blight",
+      "is_healthy": false,
+      "name_en": "Late Blight",
+      "name_ru": "Late Blight",
+      "dataset_label": "Potato___late_blight"
+    },
+    {
+      "label": "potato___leafroll_virus",
+      "crop_id": "potato",
+      "condition_id": "leafroll_virus",
+      "is_healthy": false,
+      "name_en": "Leafroll Virus",
+      "name_ru": "Leafroll Virus",
+      "dataset_label": "Potato___leafroll_virus"
+    },
+    {
+      "label": "potato___mosaic_virus",
+      "crop_id": "potato",
+      "condition_id": "mosaic_virus",
+      "is_healthy": false,
+      "name_en": "Mosaic Virus",
+      "name_ru": "Mosaic Virus",
+      "dataset_label": "Potato___mosaic_virus"
+    },
+    {
+      "label": "potato___nematode",
+      "crop_id": "potato",
+      "condition_id": "nematode",
+      "is_healthy": false,
+      "name_en": "Nematode",
+      "name_ru": "Nematode",
+      "dataset_label": "Potato___nematode"
+    },
+    {
+      "label": "potato___pests",
+      "crop_id": "potato",
+      "condition_id": "pests",
+      "is_healthy": false,
+      "name_en": "Pests",
+      "name_ru": "Pests",
+      "dataset_label": "Potato___pests"
+    },
+    {
+      "label": "raspberry___healthy",
+      "crop_id": "raspberry",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Raspberry___healthy"
+    },
+    {
+      "label": "rice___bacterial_leaf_blight",
+      "crop_id": "rice",
+      "condition_id": "bacterial_leaf_blight",
+      "is_healthy": false,
+      "name_en": "Bacterial Leaf Blight",
+      "name_ru": "Bacterial Leaf Blight",
+      "dataset_label": "Rice___bacterial_blight"
+    },
+    {
+      "label": "rice___brown_spot",
+      "crop_id": "rice",
+      "condition_id": "brown_spot",
+      "is_healthy": false,
+      "name_en": "Brown Spot",
+      "name_ru": "Brown Spot",
+      "dataset_label": "Rice___brown_spot"
+    },
+    {
+      "label": "rice___healthy",
+      "crop_id": "rice",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Rice___healthy"
+    },
+    {
+      "label": "rice___leaf_blast",
+      "crop_id": "rice",
+      "condition_id": "leaf_blast",
+      "is_healthy": false,
+      "name_en": "Leaf Blast",
+      "name_ru": "Leaf Blast",
+      "dataset_label": "Rice___blast"
+    },
+    {
+      "label": "rice___leaf_scald",
+      "crop_id": "rice",
+      "condition_id": "leaf_scald",
+      "is_healthy": false,
+      "name_en": "Leaf Scald",
+      "name_ru": "Leaf Scald",
+      "dataset_label": "Rice___leaf_scald"
+    },
+    {
+      "label": "rice___sheath_blight",
+      "crop_id": "rice",
+      "condition_id": "sheath_blight",
+      "is_healthy": false,
+      "name_en": "Sheath Blight",
+      "name_ru": "Sheath Blight",
+      "dataset_label": "Rice___sheath_blight"
+    },
+    {
+      "label": "rice___tungro",
+      "crop_id": "rice",
+      "condition_id": "tungro",
+      "is_healthy": false,
+      "name_en": "Tungro",
+      "name_ru": "Tungro",
+      "dataset_label": "Rice___tungro"
+    },
+    {
+      "label": "rose___healthy",
+      "crop_id": "rose",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Rose___healthy"
+    },
+    {
+      "label": "rose___rust",
+      "crop_id": "rose",
+      "condition_id": "rust",
+      "is_healthy": false,
+      "name_en": "Rust",
+      "name_ru": "Rust",
+      "dataset_label": "Rose___rust"
+    },
+    {
+      "label": "rose___slug_sawfly",
+      "crop_id": "rose",
+      "condition_id": "slug_sawfly",
+      "is_healthy": false,
+      "name_en": "Slug Sawfly",
+      "name_ru": "Slug Sawfly",
+      "dataset_label": "Rose___slug_sawfly"
+    },
+    {
+      "label": "soybean___healthy",
+      "crop_id": "soybean",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Soybean___healthy"
+    },
+    {
+      "label": "strawberry___healthy",
+      "crop_id": "strawberry",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Strawberry___healthy"
+    },
+    {
+      "label": "strawberry___leaf_scorch",
+      "crop_id": "strawberry",
+      "condition_id": "leaf_scorch",
+      "is_healthy": false,
+      "name_en": "Leaf Scorch",
+      "name_ru": "Leaf Scorch",
+      "dataset_label": "Strawberry___leaf_scorch"
+    },
+    {
+      "label": "sugarcane___banded_chlorosis",
+      "crop_id": "sugarcane",
+      "condition_id": "banded_chlorosis",
+      "is_healthy": false,
+      "name_en": "Banded Chlorosis",
+      "name_ru": "Banded Chlorosis",
+      "dataset_label": "Sugarcane___banded_chlorosis"
+    },
+    {
+      "label": "sugarcane___brown_spot",
+      "crop_id": "sugarcane",
+      "condition_id": "brown_spot",
+      "is_healthy": false,
+      "name_en": "Brown Spot",
+      "name_ru": "Brown Spot",
+      "dataset_label": "Sugarcane___brown_spot"
+    },
+    {
+      "label": "sugarcane___dried_leaves",
+      "crop_id": "sugarcane",
+      "condition_id": "dried_leaves",
+      "is_healthy": false,
+      "name_en": "Dried Leaves",
+      "name_ru": "Dried Leaves",
+      "dataset_label": "Sugarcane___dried_leaves"
+    },
+    {
+      "label": "sugarcane___grassy_shoot",
+      "crop_id": "sugarcane",
+      "condition_id": "grassy_shoot",
+      "is_healthy": false,
+      "name_en": "Grassy Shoot",
+      "name_ru": "Grassy Shoot",
+      "dataset_label": "Sugarcane___grassy_shoot"
+    },
+    {
+      "label": "sugarcane___healthy",
+      "crop_id": "sugarcane",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Sugarcane___healthy"
+    },
+    {
+      "label": "sugarcane___mosaic_virus",
+      "crop_id": "sugarcane",
+      "condition_id": "mosaic_virus",
+      "is_healthy": false,
+      "name_en": "Mosaic Virus",
+      "name_ru": "Mosaic Virus",
+      "dataset_label": "Sugarcane___mosaic_virus"
+    },
+    {
+      "label": "sugarcane___pokkah_boeng",
+      "crop_id": "sugarcane",
+      "condition_id": "pokkah_boeng",
+      "is_healthy": false,
+      "name_en": "Pokkah Boeng",
+      "name_ru": "Pokkah Boeng",
+      "dataset_label": "Sugarcane___pokkah_boeng"
+    },
+    {
+      "label": "sugarcane___red_rot",
+      "crop_id": "sugarcane",
+      "condition_id": "red_rot",
+      "is_healthy": false,
+      "name_en": "Red Rot",
+      "name_ru": "Red Rot",
+      "dataset_label": "Sugarcane___red_rot"
+    },
+    {
+      "label": "sugarcane___rust",
+      "crop_id": "sugarcane",
+      "condition_id": "rust",
+      "is_healthy": false,
+      "name_en": "Rust",
+      "name_ru": "Rust",
+      "dataset_label": "Sugarcane___rust"
+    },
+    {
+      "label": "sugarcane___sett_rot",
+      "crop_id": "sugarcane",
+      "condition_id": "sett_rot",
+      "is_healthy": false,
+      "name_en": "Sett Rot",
+      "name_ru": "Sett Rot",
+      "dataset_label": "Sugarcane___sett_rot"
+    },
+    {
+      "label": "sugarcane___smut",
+      "crop_id": "sugarcane",
+      "condition_id": "smut",
+      "is_healthy": false,
+      "name_en": "Smut",
+      "name_ru": "Smut",
+      "dataset_label": "Sugarcane___smut"
+    },
+    {
+      "label": "sugarcane___yellow_leaf",
+      "crop_id": "sugarcane",
+      "condition_id": "yellow_leaf",
+      "is_healthy": false,
+      "name_en": "Yellow Leaf",
+      "name_ru": "Yellow Leaf",
+      "dataset_label": "Sugarcane___yellow_leaf"
+    },
+    {
+      "label": "tea___healthy",
+      "crop_id": "tea",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Tea___healthy"
+    },
+    {
+      "label": "tea___leaf_blight",
+      "crop_id": "tea",
+      "condition_id": "leaf_blight",
+      "is_healthy": false,
+      "name_en": "Leaf Blight",
+      "name_ru": "Leaf Blight",
+      "dataset_label": "Tea___leaf_blight"
+    },
+    {
+      "label": "tea___red_leaf_spot",
+      "crop_id": "tea",
+      "condition_id": "red_leaf_spot",
+      "is_healthy": false,
+      "name_en": "Red Leaf Spot",
+      "name_ru": "Red Leaf Spot",
+      "dataset_label": "Tea___red_leaf_spot"
+    },
+    {
+      "label": "tea___red_scab",
+      "crop_id": "tea",
+      "condition_id": "red_scab",
+      "is_healthy": false,
+      "name_en": "Red Scab",
+      "name_ru": "Red Scab",
+      "dataset_label": "Tea___red_scab"
+    },
+    {
+      "label": "tomato___bacterial_spot",
+      "crop_id": "tomato",
+      "condition_id": "bacterial_spot",
+      "is_healthy": false,
+      "name_en": "Bacterial Spot",
+      "name_ru": "Bacterial Spot",
+      "dataset_label": "Tomato___bacterial_spot"
+    },
+    {
+      "label": "tomato___early_blight",
+      "crop_id": "tomato",
+      "condition_id": "early_blight",
+      "is_healthy": false,
+      "name_en": "Early Blight",
+      "name_ru": "Early Blight",
+      "dataset_label": "Tomato___early_blight"
+    },
+    {
+      "label": "tomato___healthy",
+      "crop_id": "tomato",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Tomato___healthy"
+    },
+    {
+      "label": "tomato___late_blight",
+      "crop_id": "tomato",
+      "condition_id": "late_blight",
+      "is_healthy": false,
+      "name_en": "Late Blight",
+      "name_ru": "Late Blight",
+      "dataset_label": "Tomato___late_blight"
+    },
+    {
+      "label": "tomato___leaf_mold",
+      "crop_id": "tomato",
+      "condition_id": "leaf_mold",
+      "is_healthy": false,
+      "name_en": "Leaf Mold",
+      "name_ru": "Leaf Mold",
+      "dataset_label": "Tomato___leaf_mold"
+    },
+    {
+      "label": "tomato___mosaic_virus",
+      "crop_id": "tomato",
+      "condition_id": "mosaic_virus",
+      "is_healthy": false,
+      "name_en": "Mosaic Virus",
+      "name_ru": "Mosaic Virus",
+      "dataset_label": "Tomato___mosaic_virus"
+    },
+    {
+      "label": "tomato___septoria_leaf_spot",
+      "crop_id": "tomato",
+      "condition_id": "septoria_leaf_spot",
+      "is_healthy": false,
+      "name_en": "Septoria Leaf Spot",
+      "name_ru": "Septoria Leaf Spot",
+      "dataset_label": "Tomato___septoria_leaf_spot"
+    },
+    {
+      "label": "tomato___spider_mites",
+      "crop_id": "tomato",
+      "condition_id": "spider_mites",
+      "is_healthy": false,
+      "name_en": "Spider Mites",
+      "name_ru": "Spider Mites",
+      "dataset_label": "Tomato___spider_mites"
+    },
+    {
+      "label": "tomato___target_spot",
+      "crop_id": "tomato",
+      "condition_id": "target_spot",
+      "is_healthy": false,
+      "name_en": "Target Spot",
+      "name_ru": "Target Spot",
+      "dataset_label": "Tomato___target_spot"
+    },
+    {
+      "label": "tomato___verticillium_wilt",
+      "crop_id": "tomato",
+      "condition_id": "verticillium_wilt",
+      "is_healthy": false,
+      "name_en": "Verticillium Wilt",
+      "name_ru": "Verticillium Wilt",
+      "dataset_label": "Tomato___verticillium_wilt"
+    },
+    {
+      "label": "tomato___yellow_leaf_curl_virus",
+      "crop_id": "tomato",
+      "condition_id": "yellow_leaf_curl_virus",
+      "is_healthy": false,
+      "name_en": "Yellow Leaf Curl Virus",
+      "name_ru": "Yellow Leaf Curl Virus",
+      "dataset_label": "Tomato___yellow_leaf_curl_virus"
+    },
+    {
+      "label": "watermelon___anthracnose",
+      "crop_id": "watermelon",
+      "condition_id": "anthracnose",
+      "is_healthy": false,
+      "name_en": "Anthracnose",
+      "name_ru": "Anthracnose",
+      "dataset_label": "Watermelon___anthracnose"
+    },
+    {
+      "label": "watermelon___downy_mildew",
+      "crop_id": "watermelon",
+      "condition_id": "downy_mildew",
+      "is_healthy": false,
+      "name_en": "Downy Mildew",
+      "name_ru": "Downy Mildew",
+      "dataset_label": "Watermelon___downy_mildew"
+    },
+    {
+      "label": "watermelon___healthy",
+      "crop_id": "watermelon",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Watermelon___healthy"
+    },
+    {
+      "label": "watermelon___mosaic_virus",
+      "crop_id": "watermelon",
+      "condition_id": "mosaic_virus",
+      "is_healthy": false,
+      "name_en": "Mosaic Virus",
+      "name_ru": "Mosaic Virus",
+      "dataset_label": "Watermelon___mosaic_virus"
+    },
+    {
+      "label": "wheat___aphid",
+      "crop_id": "wheat",
+      "condition_id": "aphid",
+      "is_healthy": false,
+      "name_en": "Aphid",
+      "name_ru": "Aphid",
+      "dataset_label": "Wheat___aphid"
+    },
+    {
+      "label": "wheat___black_rust",
+      "crop_id": "wheat",
+      "condition_id": "black_rust",
+      "is_healthy": false,
+      "name_en": "Black Rust",
+      "name_ru": "Black Rust",
+      "dataset_label": "Wheat___black_rust"
+    },
+    {
+      "label": "wheat___blast",
+      "crop_id": "wheat",
+      "condition_id": "blast",
+      "is_healthy": false,
+      "name_en": "Blast",
+      "name_ru": "Blast",
+      "dataset_label": "Wheat___blast"
+    },
+    {
+      "label": "wheat___brown_rust",
+      "crop_id": "wheat",
+      "condition_id": "brown_rust",
+      "is_healthy": false,
+      "name_en": "Brown Rust",
+      "name_ru": "Brown Rust",
+      "dataset_label": "Wheat___brown_rust"
+    },
+    {
+      "label": "wheat___common_root_rot",
+      "crop_id": "wheat",
+      "condition_id": "common_root_rot",
+      "is_healthy": false,
+      "name_en": "Common Root Rot",
+      "name_ru": "Common Root Rot",
+      "dataset_label": "Wheat___common_root_rot"
+    },
+    {
+      "label": "wheat___fusarium_head_blight",
+      "crop_id": "wheat",
+      "condition_id": "fusarium_head_blight",
+      "is_healthy": false,
+      "name_en": "Fusarium Head Blight",
+      "name_ru": "Fusarium Head Blight",
+      "dataset_label": "Wheat___fusarium_head_blight"
+    },
+    {
+      "label": "wheat___healthy",
+      "crop_id": "wheat",
+      "condition_id": "healthy",
+      "is_healthy": true,
+      "name_en": "Healthy",
+      "name_ru": "Healthy",
+      "dataset_label": "Wheat___healthy"
+    },
+    {
+      "label": "wheat___leaf_blight",
+      "crop_id": "wheat",
+      "condition_id": "leaf_blight",
+      "is_healthy": false,
+      "name_en": "Leaf Blight",
+      "name_ru": "Leaf Blight",
+      "dataset_label": "Wheat___leaf_blight"
+    },
+    {
+      "label": "wheat___mildew",
+      "crop_id": "wheat",
+      "condition_id": "mildew",
+      "is_healthy": false,
+      "name_en": "Mildew",
+      "name_ru": "Mildew",
+      "dataset_label": "Wheat___mildew"
+    },
+    {
+      "label": "wheat___mite",
+      "crop_id": "wheat",
+      "condition_id": "mite",
+      "is_healthy": false,
+      "name_en": "Mite",
+      "name_ru": "Mite",
+      "dataset_label": "Wheat___mite"
+    },
+    {
+      "label": "wheat___septoria",
+      "crop_id": "wheat",
+      "condition_id": "septoria",
+      "is_healthy": false,
+      "name_en": "Septoria",
+      "name_ru": "Septoria",
+      "dataset_label": "Wheat___septoria"
+    },
+    {
+      "label": "wheat___smut",
+      "crop_id": "wheat",
+      "condition_id": "smut",
+      "is_healthy": false,
+      "name_en": "Smut",
+      "name_ru": "Smut",
+      "dataset_label": "Wheat___smut"
+    },
+    {
+      "label": "wheat___stem_fly",
+      "crop_id": "wheat",
+      "condition_id": "stem_fly",
+      "is_healthy": false,
+      "name_en": "Stem Fly",
+      "name_ru": "Stem Fly",
+      "dataset_label": "Wheat___stem_fly"
+    },
+    {
+      "label": "wheat___tan_spot",
+      "crop_id": "wheat",
+      "condition_id": "tan_spot",
+      "is_healthy": false,
+      "name_en": "Tan Spot",
+      "name_ru": "Tan Spot",
+      "dataset_label": "Wheat___tan_spot"
+    },
+    {
+      "label": "wheat___yellow_rust",
+      "crop_id": "wheat",
+      "condition_id": "yellow_rust",
+      "is_healthy": false,
+      "name_en": "Yellow Rust",
+      "name_ru": "Yellow Rust",
+      "dataset_label": "Wheat___yellow_rust"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+defaults:
+  - default
+  - _self_
+
+backend: onnx
+platform: onnxruntime_onnx
+model_filename: model.onnx
+device: cpu

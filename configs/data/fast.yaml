@@ -1,0 +1,7 @@
+defaults:
+  - default
+  - _self_
+
+# Fast mode is the default: a balanced per-class subset for a quick, reproducible run.
+max_images_per_class: 24
+max_eval_images_per_class: 8

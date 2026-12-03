@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app \
+    PDC_ROOT=/app
+
+WORKDIR /app
+RUN mkdir -p /app/data/classes /app/artifacts
+
+COPY deploy/worker-requirements.txt /tmp/worker-requirements.txt
+RUN python -m pip install --upgrade pip \
+    && python -m pip install -r /tmp/worker-requirements.txt
+
+COPY plant_diseases_classification /app/plant_diseases_classification
+COPY commands.py /app/commands.py
+COPY configs /app/configs
+
+CMD ["python", "commands.py", "serve-worker"]

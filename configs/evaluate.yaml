@@ -1,0 +1,10 @@
+defaults:
+  - /paths: default
+  - /data: full
+  - /model: resnet50_twohead
+  - /mlflow: default
+  - /inference: default
+  - _self_
+
+checkpoint: ${paths.checkpoints_dir}/best.ckpt
+device: auto

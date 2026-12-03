@@ -1,0 +1,6 @@
+defaults:
+  - /paths: default
+  - /data: default
+  - /inference: default
+  - /worker: default
+  - _self_

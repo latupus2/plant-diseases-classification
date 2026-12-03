@@ -1,0 +1,9 @@
+defaults:
+  - /paths: default
+  - /data: default
+  - /model: resnet50_twohead
+  - /export: tensorrt
+  - /inference: default
+  - _self_
+
+onnx_model: ${paths.onnx_dir}/model.onnx

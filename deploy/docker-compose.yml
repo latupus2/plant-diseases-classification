@@ -1,0 +1,114 @@
+name: plant-diseases-classification
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: plant-disease-redis
+    command: ['redis-server', '--maxmemory', '512mb', '--maxmemory-policy', 'allkeys-lru']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.19.0
+    container_name: plant-disease-mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 8080
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - mlflow_data:/mlflow
+    restart: unless-stopped
+
+  triton:
+    image: nvcr.io/nvidia/tritonserver:25.01-py3
+    container_name: plant-disease-triton
+    command: ['tritonserver', '--model-repository=/models', '--strict-model-config=true']
+    ports:
+      - '8000:8000'
+      - '8001:8001'
+      - '8002:8002'
+    volumes:
+      - ${TRITON_MODEL_REPOSITORY:-../artifacts/triton_repo}:/models:ro
+    shm_size: '1gb'
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    container_name: plant-disease-api
+    environment:
+      PORT: '8081'
+      HOST: 0.0.0.0
+      REDIS_URL: redis://redis:6379/0
+      QUEUE_JOBS: q:jobs
+      QUEUE_RESULTS: q:results
+      QUEUE_DEAD_LETTER: q:results:dead
+      UPLOAD_DIR: /data/uploads
+      CLASSES_FILE: /app/config/classes.json
+      MAX_FILE_MB: '15'
+      RESULT_TTL_HOURS: '24'
+      MODEL_NAME: resnet50_twohead
+      MODEL_VERSION: '2026.2'
+      LOG_LEVEL: info
+    ports:
+      - '${BACKEND_PORT:-8081}:8081'
+    volumes:
+      - uploads:/data/uploads
+      - ../data/classes/classes.json:/app/config/classes.json:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.worker
+    container_name: plant-disease-worker
+    init: true
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TRITON_URL: triton:8000
+      WORKER_UPLOAD_DIR: /data/uploads
+      PDC_ROOT: /app
+    volumes:
+      - uploads:/data/uploads
+      - ../data/classes/classes.json:/app/data/classes/classes.json:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      triton:
+        condition: service_started
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ../frontend
+      args:
+        VITE_POLL_INTERVAL_MS: ${VITE_POLL_INTERVAL_MS:-1000}
+        VITE_POLL_TIMEOUT_MS: ${VITE_POLL_TIMEOUT_MS:-60000}
+    image: plant-disease-ui:local
+    container_name: plant-disease-ui
+    ports:
+      - '${UI_PORT:-80}:80'
+    environment:
+      BACKEND_URL: http://api:8081
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  redis_data:
+  mlflow_data:

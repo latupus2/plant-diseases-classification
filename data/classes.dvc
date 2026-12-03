@@ -1,0 +1,6 @@
+outs:
+- md5: b8d4f29b70e405404c4127d88e2e59e0.dir
+  size: 101927
+  nfiles: 3
+  hash: md5
+  path: classes
