@@ -151,11 +151,11 @@ def evaluate_checkpoint(
             metrics=metrics,
             checkpoint=str(checkpoint_path),
         )
-        if (
-            preserve_exports
-            and existing.get("exports")
-            and existing.get("checkpoint") == str(checkpoint_path)
-        ):
+        existing_checkpoint = existing.get("checkpoint")
+        same_checkpoint = bool(existing_checkpoint) and (
+            Path(str(existing_checkpoint)).resolve() == checkpoint_path.resolve()
+        )
+        if preserve_exports and existing.get("exports") and same_checkpoint:
             metadata["exports"] = existing["exports"]
         write_metadata(metadata, metadata_path)
 
