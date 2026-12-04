@@ -6,7 +6,7 @@ import logging
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import lightning as pl
 from lightning.pytorch.callbacks import EarlyStopping, LearningRateMonitor, ModelCheckpoint
@@ -26,6 +26,7 @@ from plant_diseases_classification.training.mlflow_utils import (
     create_run,
     finish_run,
     log_artifacts,
+    resume_run,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -50,7 +51,21 @@ def _copy_checkpoint(source: str, destination: Path) -> Path:
     return destination
 
 
-def run_training(cfg: DictConfig) -> Dict[str, Any]:
+def _resolve_resume_checkpoint(value: Optional[str]) -> Optional[Path]:
+    """Return an absolute checkpoint path or ``None`` when resume is disabled."""
+    if value is None or not str(value).strip():
+        return None
+    path = Path(str(value)).expanduser()
+    if not path.is_file():
+        raise FileNotFoundError(f"Resume checkpoint not found: {path}")
+    return path.resolve()
+
+
+def run_training(
+    cfg: DictConfig,
+    resume: Optional[str] = None,
+    run_id: Optional[str] = None,
+) -> Dict[str, Any]:
     pl.seed_everything(int(cfg.training.seed), workers=True)
     _ensure_data(cfg)
     class_space = load_class_space(cfg.data.classes_file)
@@ -65,17 +80,29 @@ def run_training(cfg: DictConfig) -> Dict[str, Any]:
             f"({class_space.num_conditions})"
         )
 
+    resume_value = resume if resume is not None else cfg.training.get("resume")
+    run_id_value = run_id if run_id is not None else cfg.training.get("run_id")
+    resume_path = _resolve_resume_checkpoint(str(resume_value) if resume_value else None)
+    if run_id_value and resume_path is None:
+        raise ValueError("run_id requires a resume checkpoint")
+    if resume_path is not None:
+        LOGGER.info("resuming training from %s", resume_path)
+
     run_name = f"{cfg.training.run_name_prefix}-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
-    client, run_id = create_run(
-        cfg,
-        run_name,
-        tags={
-            "git_commit": git_commit_id(),
-            "git_dirty": str(git_is_dirty()).lower(),
-            "mode": str(cfg.training.mode),
-            "framework": "pytorch-lightning",
-        },
-    )
+    tags = {
+        "git_commit": git_commit_id(),
+        "git_dirty": str(git_is_dirty()).lower(),
+        "mode": str(cfg.training.mode),
+        "framework": "pytorch-lightning",
+    }
+    if resume_path is not None:
+        tags["resumed"] = "true"
+        tags["resumed_from"] = str(resume_path)
+    if run_id_value:
+        client, run_id = resume_run(cfg, str(run_id_value), tags=tags)
+        run_name = client.get_run(run_id).info.run_name or run_name
+    else:
+        client, run_id = create_run(cfg, run_name, tags=tags)
     logger = MLFlowLogger(
         experiment_name=str(cfg.mlflow.experiment_name),
         tracking_uri=str(cfg.mlflow.tracking_uri),
@@ -153,7 +180,11 @@ def run_training(cfg: DictConfig) -> Dict[str, Any]:
         callback for callback in callbacks if isinstance(callback, ModelCheckpoint)
     )
     try:
-        trainer.fit(module, datamodule=datamodule)
+        trainer.fit(
+            module,
+            datamodule=datamodule,
+            ckpt_path=str(resume_path) if resume_path is not None else None,
+        )
         source_checkpoint = (
             checkpoint_callback.best_model_path or checkpoint_callback.last_model_path
         )

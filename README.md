@@ -152,6 +152,16 @@ poetry run pdc train --config_name=train/fast \
 
 Чекпоинты: `artifacts/checkpoints/best.ckpt` (EMA-веса) и `last.ckpt`. Метаданные модели — `artifacts/model_metadata.json`.
 
+Прерванное обучение можно продолжить с чекпоинта: Lightning восстановит веса, состояние оптимизатора, номер эпохи и EMA-веса. Чтобы сохранить непрерывную историю метрик и графиков, передайте id запуска MLflow:
+
+```bash
+poetry run pdc train --config_name=train/full \
+  --resume=artifacts/checkpoints/last-v1.ckpt \
+  --run_id=<mlflow-run-id>
+```
+
+Без `--run_id` создаётся новый MLflow run с тегом `resumed=true`; метрики до паузы в него не переносятся. Актуальный файл чекпоинта выбирается из `artifacts/checkpoints/` (`last*.ckpt` или лучший epoch-чекпоинт).
+
 Оценка отдельно:
 
 ```bash

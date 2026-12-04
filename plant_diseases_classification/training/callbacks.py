@@ -17,6 +17,15 @@ from plant_diseases_classification.training.plots import save_training_history
 
 LOGGER = logging.getLogger(__name__)
 
+HISTORY_METRICS = {
+    "train_loss": "train/loss",
+    "val_loss": "val/loss",
+    "val_macro_f1": "val/macro_f1",
+    "val_accuracy": "val/accuracy",
+    "val_top3": "val/top3",
+    "val_crop_accuracy": "val/crop_accuracy",
+}
+
 
 class EmaCallback(Callback):
     """Exponential moving average of the model weights.
@@ -42,6 +51,35 @@ class EmaCallback(Callback):
 
     def on_fit_start(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
         self._ema = self._model_state(pl_module)
+        self._restore_checkpoint_state(trainer, pl_module)
+
+    def _restore_checkpoint_state(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        checkpoint_path = getattr(trainer, "ckpt_path", None)
+        if not checkpoint_path:
+            return
+        path = Path(str(checkpoint_path))
+        try:
+            checkpoint = torch.load(path, map_location="cpu", weights_only=False)
+        except Exception:
+            LOGGER.exception("failed to read EMA weights from %s", path)
+            return
+        ema_state = checkpoint.get("ema_state_dict")
+        if not ema_state:
+            LOGGER.warning("checkpoint %s has no EMA weights; using live weights", path)
+            return
+        live = self._model_state(pl_module)
+        if set(ema_state) != set(live):
+            LOGGER.warning("EMA weights in %s do not match the model; using live weights", path)
+            return
+        self._ema = OrderedDict(
+            (
+                name,
+                ema_state[name].to(device=live[name].device, dtype=live[name].dtype),
+            )
+            for name in live
+        )
+        self._step = int(checkpoint.get("global_step") or 0)
+        LOGGER.info("restored EMA weights from %s at step %d", path, self._step)
 
     def on_train_batch_end(
         self,
@@ -133,6 +171,28 @@ class PlotHistoryCallback(Callback):
     def _append(self, key: str, value: Optional[float]) -> None:
         if value is not None:
             self.history[key].append(value)
+
+    def on_fit_start(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        """Restore earlier epoch metrics when a training run is resumed."""
+        if not self.run_id or not self.tracking_uri or any(self.history.values()):
+            return
+        from mlflow.tracking import MlflowClient
+
+        from plant_diseases_classification.training.mlflow_utils import metric_history
+
+        try:
+            client = MlflowClient(tracking_uri=self.tracking_uri)
+            for history_key, metric_key in HISTORY_METRICS.items():
+                values = metric_history(
+                    client,
+                    self.run_id,
+                    metric_key,
+                    max_step=int(trainer.global_step),
+                )
+                if values:
+                    self.history[history_key] = values
+        except Exception:
+            LOGGER.exception("failed to restore the training history from MLflow")
 
     def on_validation_end(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
         if trainer.sanity_checking:

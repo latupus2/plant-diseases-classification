@@ -59,6 +59,37 @@ def create_run(
     return client, run_id
 
 
+def resume_run(
+    cfg: DictConfig,
+    run_id: str,
+    tags: Optional[Mapping[str, str]] = None,
+) -> tuple[MlflowClient, str]:
+    """Reattach to an existing MLflow run and mark it as running again."""
+    tracking_uri = str(cfg.mlflow.tracking_uri)
+    mlflow.set_tracking_uri(tracking_uri)
+    client = MlflowClient(tracking_uri=tracking_uri)
+    run = client.get_run(run_id)
+    if run.info.status != "RUNNING":
+        client.update_run(run_id, status="RUNNING")
+    for key, value in (tags or {}).items():
+        client.set_tag(run_id, key, str(value))
+    return client, run_id
+
+
+def metric_history(
+    client: MlflowClient,
+    run_id: str,
+    key: str,
+    *,
+    max_step: Optional[int] = None,
+) -> list[float]:
+    """Return a metric's values ordered by step, optionally up to ``max_step``."""
+    points = sorted(client.get_metric_history(run_id, key), key=lambda point: point.step)
+    if max_step is not None:
+        points = [point for point in points if point.step <= max_step]
+    return [float(point.value) for point in points]
+
+
 def log_metrics(
     client: MlflowClient,
     run_id: str,

@@ -1,6 +1,8 @@
 mode: full
 seed: 42
 run_name_prefix: pdc
+resume: null
+run_id: null
 optimizer:
   name: adamw
   learning_rate: 0.0003

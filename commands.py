@@ -52,13 +52,22 @@ def prepare_data(force: bool = False, *overrides: str) -> Dict[str, Any]:
     }
 
 
-def train(config_name: str = "train/fast", *overrides: str) -> Dict[str, Any]:
-    """Train the ResNet-50 two-head model (fast mode by default)."""
+def train(
+    config_name: str = "train/fast",
+    *overrides: str,
+    resume: Optional[str] = None,
+    run_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Train the ResNet-50 two-head model (fast mode by default).
+
+    Pass ``--resume=artifacts/checkpoints/last.ckpt`` to continue an interrupted
+    run and ``--run_id=<mlflow id>`` to keep logging into the same MLflow run.
+    """
     cfg = load_config(config_name, _overrides(overrides))
     _configure_logging()
     from plant_diseases_classification.training.train import run_training
 
-    return run_training(cfg)
+    return run_training(cfg, resume=resume, run_id=run_id)
 
 
 def evaluate(config_name: str = "evaluate", *overrides: str) -> Dict[str, Any]:
