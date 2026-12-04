@@ -2,7 +2,7 @@ raw_dataset: ${paths.raw_dir}/merged_dataset
 split_file: ${paths.splits_dir}/split.csv
 manifest_file: ${paths.splits_dir}/manifest.csv
 classes_file: ${paths.classes_dir}/classes.json
-classes_v2_file: ${paths.classes_dir}/classes_v2.json
+classes_version: '2026.2'
 stats_file: ${paths.splits_dir}/stats.json
 archive_path: ${oc.env:PDC_DATASET_ARCHIVE,""}
 archive_url: ${oc.env:PDC_DATASET_ARCHIVE_URL,""}

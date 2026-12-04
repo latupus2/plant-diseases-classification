@@ -22,62 +22,30 @@ def make_config(tmp_path: Path) -> OmegaConf:
     classes_dir = data_dir / "classes"
     for directory in (raw_dir, splits_dir, classes_dir):
         directory.mkdir(parents=True, exist_ok=True)
-    for relative in ("apple/one.png", "apple/two.png", "tomato/three.png"):
+    for relative in (
+        "Apple___healthy/one.png",
+        "Apple___scab/two.png",
+        "Tomato___healthy/three.png",
+    ):
         path = raw_dir / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         Image.new("RGB", (32, 32), (10, 20, 30)).save(path)
     split_file = splits_dir / "split.csv"
     split_file.write_text(
         "path,label,split\n"
-        "apple/one.png,Apple___healthy,train\n"
-        "apple/two.png,Apple___scab,train\n"
-        "tomato/three.png,Tomato___healthy,val\n"
-        "squash/four.png,Squash___powdery_mildew,test\n",
+        "Apple___healthy/one.png,apple___healthy,train\n"
+        "Apple___scab/two.png,apple___scab,train\n"
+        "Tomato___healthy/three.png,tomato___healthy,val\n",
         encoding="utf-8",
     )
-    classes_v2 = {
-        "version": "test",
-        "crops": [
-            {"id": "apple", "name_en": "Apple", "name_ru": "Apple"},
-            {"id": "tomato", "name_en": "Tomato", "name_ru": "Tomato"},
-        ],
-        "conditions": [
-            {
-                "label": "apple___healthy",
-                "crop_id": "apple",
-                "condition_id": "healthy",
-                "is_healthy": True,
-                "name_en": "Healthy",
-                "name_ru": "Healthy",
-            },
-            {
-                "label": "apple___scab",
-                "crop_id": "apple",
-                "condition_id": "scab",
-                "is_healthy": False,
-                "name_en": "Scab",
-                "name_ru": "Scab",
-            },
-            {
-                "label": "tomato___healthy",
-                "crop_id": "tomato",
-                "condition_id": "healthy",
-                "is_healthy": True,
-                "name_en": "Healthy",
-                "name_ru": "Healthy",
-            },
-        ],
-    }
-    classes_v2_file = classes_dir / "classes_v2.json"
-    classes_v2_file.write_text(json.dumps(classes_v2), encoding="utf-8")
     return OmegaConf.create(
         {
             "paths": {"project_root": str(tmp_path), "plots_dir": str(tmp_path / "plots")},
             "data": {
                 "raw_dataset": str(raw_dir),
                 "split_file": str(split_file),
-                "classes_v2_file": str(classes_v2_file),
                 "classes_file": str(classes_dir / "classes.json"),
+                "classes_version": "test",
                 "manifest_file": str(splits_dir / "manifest.csv"),
                 "stats_file": str(splits_dir / "stats.json"),
                 "max_images_per_class": 1,
@@ -115,11 +83,11 @@ def test_prepare_dataset_writes_manifest_and_stats(tmp_path: Path) -> None:
 
 def test_manifest_builder_rejects_missing_files(tmp_path: Path) -> None:
     config = make_config(tmp_path)
-    (Path(config.data.raw_dataset) / "apple" / "one.png").unlink()
+    (Path(config.data.raw_dataset) / "Apple___healthy" / "one.png").unlink()
     try:
         prepare_dataset(config)
     except FileNotFoundError as error:
-        assert "apple/one.png" in str(error)
+        assert "Apple___healthy/one.png" in str(error)
     else:
         raise AssertionError("prepare_dataset should reject a missing image")
 
@@ -153,7 +121,6 @@ def test_build_manifest_columns_are_stable(tmp_path: Path) -> None:
     )
     assert list(manifest.columns) == [
         "path",
-        "dataset_label",
         "label",
         "split",
         "crop_id",

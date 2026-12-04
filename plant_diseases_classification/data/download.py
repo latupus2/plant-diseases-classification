@@ -1,8 +1,8 @@
 """Dataset acquisition with DVC and an archive fallback.
 
-The canonical source is ``merged_output4``.  It is stored in DVC; the archive
-fallback exists for a fresh checkout where the local DVC remote is not
-available.  No third-party datasets are downloaded or merged here.
+The dataset is stored in DVC; the archive fallback exists for a fresh checkout
+where the local DVC remote is not available.  No third-party datasets are
+downloaded or merged here.
 """
 
 from __future__ import annotations

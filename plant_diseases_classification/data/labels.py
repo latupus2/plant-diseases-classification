@@ -1,22 +1,13 @@
-"""Canonical label space derived from merged_output4 and classes_v2."""
+"""Dataset-derived label space for training and serving."""
 
 from __future__ import annotations
 
-import csv
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping
+from typing import Any, Dict, List, Mapping
 
-EXCLUDED_DATASET_LABELS = {"Squash___powdery_mildew"}
-
-DATASET_LABEL_RENAMES = {
-    "Apple___rust": "apple___cedar_apple_rust",
-    "Corn___rust": "corn___common_rust",
-    "Rice___bacterial_blight": "rice___bacterial_leaf_blight",
-    "Rice___blast": "rice___leaf_blast",
-}
-
+LABEL_SEPARATOR = "___"
 REQUIRED_CONDITION_FIELDS = (
     "label",
     "crop_id",
@@ -31,11 +22,13 @@ class LabelSpaceError(ValueError):
     """Raised when the dataset and serving label spaces disagree."""
 
 
-def canonicalize_dataset_label(dataset_label: str) -> str:
-    """Map a merged_output4 folder name to the serving label space."""
-    if dataset_label in EXCLUDED_DATASET_LABELS:
-        raise LabelSpaceError(f"label is excluded from the serving space: {dataset_label}")
-    return DATASET_LABEL_RENAMES.get(dataset_label, dataset_label.lower())
+def dataset_label_to_label(dataset_label: str) -> str:
+    """Convert a dataset folder name to the lower-case serving label."""
+    return dataset_label.strip().lower()
+
+
+def _display_name(identifier: str) -> str:
+    return identifier.replace("_", " ").title()
 
 
 @dataclass
@@ -106,7 +99,7 @@ def validate_class_space(data: Mapping[str, Any], *, source: str = "classes") ->
         for key in REQUIRED_CONDITION_FIELDS:
             if key not in item:
                 raise LabelSpaceError(f"{source} condition is missing {key}: {item}")
-        expected = f"{item['crop_id']}___{item['condition_id']}"
+        expected = f"{item['crop_id']}{LABEL_SEPARATOR}{item['condition_id']}"
         if item["label"] != expected:
             raise LabelSpaceError(f"{source} label/id mismatch: {item['label']} != {expected}")
         if item["crop_id"] not in crop_ids:
@@ -117,71 +110,72 @@ def validate_class_space(data: Mapping[str, Any], *, source: str = "classes") ->
 
 
 def build_class_space(
-    split_file: str | Path,
-    classes_v2_file: str | Path,
+    raw_dir: str | Path,
     output_file: str | Path,
+    *,
+    version: str,
 ) -> ClassSpace:
-    """Build the 137-class space and record the original dataset labels."""
-    split_path = Path(split_file)
-    classes_v2_path = Path(classes_v2_file)
-    with classes_v2_path.open("r", encoding="utf-8") as handle:
-        classes_v2 = json.load(handle)
-    validate_class_space(classes_v2, source=str(classes_v2_path))
+    """Build the class space directly from the dataset directory names."""
+    raw_path = Path(raw_dir)
+    if not raw_path.is_dir():
+        raise FileNotFoundError(f"Raw dataset is missing: {raw_path}")
 
-    dataset_labels = _read_dataset_labels(split_path)
-    dataset_labels.discard(next(iter(EXCLUDED_DATASET_LABELS)))
-    mapped: Dict[str, str] = {}
-    for dataset_label in sorted(dataset_labels):
-        canonical = canonicalize_dataset_label(dataset_label)
-        if canonical in mapped:
+    dataset_labels = sorted(
+        entry.name
+        for entry in raw_path.iterdir()
+        if entry.is_dir() and not entry.name.startswith(".")
+    )
+    if not dataset_labels:
+        raise LabelSpaceError(f"No class directories found in {raw_path}")
+
+    crops: Dict[str, Dict[str, Any]] = {}
+    conditions: List[Dict[str, Any]] = []
+    seen_labels = set()
+    for dataset_label in dataset_labels:
+        label = dataset_label_to_label(dataset_label)
+        if label in seen_labels:
+            raise LabelSpaceError(f"Multiple dataset directories map to the same label: {label}")
+        if LABEL_SEPARATOR not in label:
             raise LabelSpaceError(
-                f"Multiple dataset labels map to {canonical}: {mapped[canonical]}, {dataset_label}"
+                f"Dataset directory must use '{LABEL_SEPARATOR}': {dataset_label}"
             )
-        mapped[canonical] = dataset_label
-
-    expected = {item["label"] for item in classes_v2["conditions"]}
-    missing = expected - set(mapped)
-    extra = set(mapped) - expected
-    if missing or extra:
-        raise LabelSpaceError(
-            f"Label space mismatch. Missing: {sorted(missing)}. Extra: {sorted(extra)}"
+        crop_id, condition_id = label.split(LABEL_SEPARATOR, 1)
+        if not crop_id or not condition_id:
+            raise LabelSpaceError(
+                f"Dataset directory must be 'crop{LABEL_SEPARATOR}condition': {dataset_label}"
+            )
+        seen_labels.add(label)
+        crops.setdefault(
+            crop_id,
+            {
+                "id": crop_id,
+                "name_en": _display_name(crop_id),
+                "name_ru": _display_name(crop_id),
+            },
+        )
+        name = _display_name(condition_id)
+        conditions.append(
+            {
+                "label": label,
+                "crop_id": crop_id,
+                "condition_id": condition_id,
+                "is_healthy": condition_id == "healthy",
+                "name_en": name,
+                "name_ru": name,
+            }
         )
 
-    conditions = []
-    for item in classes_v2["conditions"]:
-        entry = dict(item)
-        entry["dataset_label"] = mapped[item["label"]]
-        conditions.append(entry)
-
+    conditions.sort(key=lambda item: item["label"])
     result = {
-        "version": str(classes_v2["version"]),
-        "source_dataset": "merged_output4",
-        "excluded_labels": sorted(EXCLUDED_DATASET_LABELS),
-        "crops": list(classes_v2["crops"]),
+        "version": str(version),
+        "crops": [crops[crop_id] for crop_id in sorted(crops)],
         "conditions": conditions,
     }
+    validate_class_space(result, source=str(output_file))
+
     output_path = Path(output_file)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8") as handle:
         json.dump(result, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     return load_class_space(output_path)
-
-
-def _read_dataset_labels(split_file: Path) -> set[str]:
-    if not split_file.is_file():
-        raise FileNotFoundError(f"Split manifest not found: {split_file}")
-    with split_file.open("r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if "label" not in (reader.fieldnames or []):
-            raise LabelSpaceError(f"{split_file} has no 'label' column")
-        return {row["label"] for row in reader if row.get("label")}
-
-
-def iter_dataset_labels(split_file: str | Path) -> Iterable[str]:
-    with Path(split_file).open("r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            label = row.get("label")
-            if label:
-                yield label

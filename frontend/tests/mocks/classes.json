@@ -158,14 +158,6 @@
       "name_ru": "Brown Spot"
     },
     {
-      "label": "apple___cedar_apple_rust",
-      "crop_id": "apple",
-      "condition_id": "cedar_apple_rust",
-      "is_healthy": false,
-      "name_en": "Cedar Apple Rust",
-      "name_ru": "Cedar Apple Rust"
-    },
-    {
       "label": "apple___gray_spot",
       "crop_id": "apple",
       "condition_id": "gray_spot",
@@ -180,6 +172,14 @@
       "is_healthy": true,
       "name_en": "Healthy",
       "name_ru": "Healthy"
+    },
+    {
+      "label": "apple___rust",
+      "crop_id": "apple",
+      "condition_id": "rust",
+      "is_healthy": false,
+      "name_en": "Rust",
+      "name_ru": "Rust"
     },
     {
       "label": "apple___scab",
@@ -438,14 +438,6 @@
       "name_ru": "Cercospora Gray Leaf Spot"
     },
     {
-      "label": "corn___common_rust",
-      "crop_id": "corn",
-      "condition_id": "common_rust",
-      "is_healthy": false,
-      "name_en": "Common Rust",
-      "name_ru": "Common Rust"
-    },
-    {
       "label": "corn___healthy",
       "crop_id": "corn",
       "condition_id": "healthy",
@@ -476,6 +468,14 @@
       "is_healthy": false,
       "name_en": "Northern Leaf Blight",
       "name_ru": "Northern Leaf Blight"
+    },
+    {
+      "label": "corn___rust",
+      "crop_id": "corn",
+      "condition_id": "rust",
+      "is_healthy": false,
+      "name_en": "Rust",
+      "name_ru": "Rust"
     },
     {
       "label": "cotton___bacterial_blight",
@@ -758,12 +758,20 @@
       "name_ru": "Healthy"
     },
     {
-      "label": "rice___bacterial_leaf_blight",
+      "label": "rice___bacterial_blight",
       "crop_id": "rice",
-      "condition_id": "bacterial_leaf_blight",
+      "condition_id": "bacterial_blight",
       "is_healthy": false,
-      "name_en": "Bacterial Leaf Blight",
-      "name_ru": "Bacterial Leaf Blight"
+      "name_en": "Bacterial Blight",
+      "name_ru": "Bacterial Blight"
+    },
+    {
+      "label": "rice___blast",
+      "crop_id": "rice",
+      "condition_id": "blast",
+      "is_healthy": false,
+      "name_en": "Blast",
+      "name_ru": "Blast"
     },
     {
       "label": "rice___brown_spot",
@@ -780,14 +788,6 @@
       "is_healthy": true,
       "name_en": "Healthy",
       "name_ru": "Healthy"
-    },
-    {
-      "label": "rice___leaf_blast",
-      "crop_id": "rice",
-      "condition_id": "leaf_blast",
-      "is_healthy": false,
-      "name_en": "Leaf Blast",
-      "name_ru": "Leaf Blast"
     },
     {
       "label": "rice___leaf_scald",

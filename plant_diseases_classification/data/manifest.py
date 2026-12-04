@@ -18,7 +18,6 @@ from torch.utils.data import Dataset
 from plant_diseases_classification.data.labels import (
     ClassSpace,
     build_class_space,
-    canonicalize_dataset_label,
     load_class_space,
 )
 from plant_diseases_classification.data.transforms import (
@@ -27,14 +26,13 @@ from plant_diseases_classification.data.transforms import (
 )
 
 LOGGER = logging.getLogger(__name__)
-MANIFEST_COLUMNS = ["path", "dataset_label", "label", "split", "crop_id", "condition_id"]
+MANIFEST_COLUMNS = ["path", "label", "split", "crop_id", "condition_id"]
 
 
 def prepare_dataset(cfg) -> Dict[str, Any]:
     """Build classes.json, manifest.csv and stats.json from the frozen split."""
     raw_dir = Path(cfg.data.raw_dataset)
     split_file = Path(cfg.data.split_file)
-    classes_v2_file = Path(cfg.data.classes_v2_file)
     classes_file = Path(cfg.data.classes_file)
     manifest_file = Path(cfg.data.manifest_file)
     stats_file = Path(cfg.data.stats_file)
@@ -44,7 +42,11 @@ def prepare_dataset(cfg) -> Dict[str, Any]:
     if not split_file.is_file():
         raise FileNotFoundError(f"Frozen split file is missing: {split_file}")
 
-    class_space = build_class_space(split_file, classes_v2_file, classes_file)
+    class_space = build_class_space(
+        raw_dir,
+        classes_file,
+        version=str(cfg.data.classes_version),
+    )
     manifest = build_manifest(split_file, raw_dir, class_space, manifest_file)
     stats = _build_stats(manifest, split_file, stats_file)
     LOGGER.info(
@@ -68,10 +70,8 @@ def build_manifest(
     if missing_columns:
         raise ValueError(f"Split file is missing columns: {sorted(missing_columns)}")
 
-    frame = frame[frame["label"] != "Squash___powdery_mildew"].copy()
     frame = frame[frame["split"].isin(["train", "val", "test"])].copy()
-    frame["dataset_label"] = frame["label"]
-    frame["label"] = [canonicalize_dataset_label(value) for value in frame["dataset_label"]]
+    frame["label"] = frame["label"].str.strip().str.lower()
 
     unknown = sorted(set(frame["label"]) - set(class_space.label_to_index))
     if unknown:
