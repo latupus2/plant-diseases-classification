@@ -8,15 +8,11 @@ downloaded or merged here.
 from __future__ import annotations
 
 import logging
-import shutil
-import subprocess
-import tarfile
 import tempfile
-import urllib.request
-import zipfile
 from pathlib import Path
 from typing import Optional
 
+from plant_diseases_classification.data.archive import download_archive, extract_archive
 from plant_diseases_classification.paths import ensure_directory
 
 LOGGER = logging.getLogger(__name__)
@@ -98,7 +94,7 @@ def _restore_from_archive(raw_path: Path, *, archive_path: str, archive_url: str
         handle = tempfile.NamedTemporaryFile(delete=False, suffix=".archive")
         temporary = Path(handle.name)
         handle.close()
-        urllib.request.urlretrieve(archive_url, temporary)
+        download_archive(archive_url, temporary)
         source = temporary
 
     if source is None:
@@ -107,14 +103,7 @@ def _restore_from_archive(raw_path: Path, *, archive_path: str, archive_url: str
 
     LOGGER.info("extracting dataset archive: %s", source)
     try:
-        if zipfile.is_zipfile(source):
-            with zipfile.ZipFile(source) as archive:
-                archive.extractall(destination)
-        elif tarfile.is_tarfile(source):
-            with tarfile.open(source) as archive:
-                archive.extractall(destination, filter="data")
-        else:
-            _extract_with_bsdtar(source, destination)
+        extract_archive(source, destination)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
@@ -126,15 +115,3 @@ def _restore_from_archive(raw_path: Path, *, archive_path: str, archive_url: str
             candidates[0].rename(raw_path)
         else:
             raise DataUnavailableError(f"Archive did not contain merged_dataset: {source}")
-
-
-def _extract_with_bsdtar(source: Path, destination: Path) -> None:
-    tar_executable = shutil.which("tar")
-    if not tar_executable:
-        raise DataUnavailableError(
-            f"Cannot extract {source}: install tar/bsdtar or use a zip archive"
-        )
-    subprocess.run(
-        [tar_executable, "-xf", str(source), "-C", str(destination)],
-        check=True,
-    )

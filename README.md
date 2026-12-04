@@ -30,11 +30,11 @@
 
 ## Данные
 
-Датасет: **137 классов, 26 культур, 227 950 изображений** (train 181 797 / val 23 118 / test 23 035). Метки классов берутся напрямую из имён папок в формате `crop___condition` и используются в нижнем регистре; отдельного слоя переименований нет. `classes.json` содержит 26 культур и 137 состояний с признаком `healthy`, а `manifest.csv` — путь, метку, сплит, культуру и состояние.
+Датасет: **137 классов, 26 культур, 42 343 изображения** (train 31 896 / val 5 228 / test 5 219). Метки классов берутся напрямую из имён папок в формате `crop___condition` и используются в нижнем регистре; отдельного слоя переименований нет. `classes.json` содержит 26 культур и 137 состояний с признаком `healthy`, а `manifest.csv` — путь, метку, сплит, культуру и состояние. Это подмножество полного датасета на 227 950 изображений; split получен фильтрацией исходного near-duplicate-сплита, поэтому изображения одного растения по-прежнему не пересекаются между train и test.
 
 Основные риски — дисбаланс классов, шумная разметка и корреляция фона с классом; поэтому в отчётности есть per-class метрики и top-confusions, а split учитывает near-duplicates.
 
-Данные и производные манифесты не коммитятся в Git: они отслеживаются DVC. `download_data()` внутри `train`/`infer` вызывает `dvc pull` через Python API, а при отсутствии DVC-remote использует локальный архив, заданный через `PDC_DATASET_ARCHIVE` или `PDC_DATASET_ARCHIVE_URL`.
+Данные и производные манифесты не коммитятся в Git: они отслеживаются DVC. `download_data()` внутри `train`/`infer` вызывает `dvc pull` через Python API, а при отсутствии DVC-remote использует архив, заданный через `PDC_DATASET_ARCHIVE` или `PDC_DATASET_ARCHIVE_URL`. Отдельная команда `pdc fetch-data` скачивает публичный архив, распаковывает его и наполняет локальный кэш DVC, после чего `dvc checkout` работает без remote.
 
 ## Моделирование
 
@@ -111,12 +111,24 @@ DVC уже инициализирован; локальный remote настр�
 poetry run dvc pull
 ```
 
-Если remote недоступен, укажите локальный архив:
+Если remote недоступен, используйте публичный архив. `fetch-data` скачивает его без авторизации (Google Drive, Hugging Face, любой HTTPS), проверяет SHA-256 при необходимости, распаковывает в `data/raw/merged_dataset` и выполняет `dvc add data/raw`, наполняя `.dvc/cache`:
 
 ```bash
-export PDC_DATASET_ARCHIVE=/path/to/merged_dataset.rar   # Windows: $env:PDC_DATASET_ARCHIVE=...
-poetry run pdc prepare-data
+# Google Drive: ссылка вида https://drive.google.com/file/d/<id>/view
+poetry run pdc fetch-data \
+  --url="https://drive.google.com/file/d/<id>/view" \
+  --force
+
+# уже скачанный архив
+poetry run pdc fetch-data \
+  --archive=artifacts/downloads/merged_dataset.rar \
+  --force
+
+# если архив — подмножество текущего датасета, отфильтровать split
+poetry run pdc fetch-data --archive=... --force --filter_split=True
 ```
+
+После этого `dvc checkout` восстанавливает `data/raw` из локального кэша без remote. Старый датасет при `--force` не удаляется, а переносится в `artifacts/backup/`.
 
 `prepare-data` проверяет целостность, строит `data/splits/manifest.csv`, `data/classes/classes.json` и `data/splits/stats.json`. Команда идемпотентна; `--force` перезаписывает производные файлы.
 

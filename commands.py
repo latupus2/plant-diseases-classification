@@ -52,6 +52,39 @@ def prepare_data(force: bool = False, *overrides: str) -> Dict[str, Any]:
     }
 
 
+def fetch_data(
+    config_name: str = "fetch_data",
+    *overrides: str,
+    url: Optional[str] = None,
+    archive: Optional[str] = None,
+    sha256: Optional[str] = None,
+    force: bool = False,
+    filter_split: bool = False,
+) -> Dict[str, Any]:
+    """Download a dataset archive, unpack it and hydrate the local DVC cache."""
+    cfg = load_config(config_name, _overrides(overrides))
+    _configure_logging()
+    from plant_diseases_classification.data.archive import hydrate_dataset
+
+    return hydrate_dataset(
+        cfg,
+        url=url,
+        archive=archive,
+        sha256=sha256,
+        force=bool(force),
+        filter_split=bool(filter_split),
+    )
+
+
+def filter_split(config_name: str = "prepare_data", *overrides: str) -> Dict[str, Any]:
+    """Drop split rows whose images are absent from the current dataset."""
+    cfg = load_config(config_name, _overrides(overrides))
+    _configure_logging()
+    from plant_diseases_classification.data.split_filter import filter_split as run_filter
+
+    return run_filter(cfg.data.split_file, cfg.data.raw_dataset, cfg.data.split_file)
+
+
 def train(
     config_name: str = "train/fast",
     *overrides: str,
@@ -188,6 +221,8 @@ def main() -> None:
     _configure_standard_streams()
     fire.Fire(
         {
+            "fetch-data": fetch_data,
+            "filter-split": filter_split,
             "prepare-data": prepare_data,
             "train": train,
             "evaluate": evaluate,

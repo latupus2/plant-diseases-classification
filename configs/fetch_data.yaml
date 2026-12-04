@@ -1,0 +1,10 @@
+defaults:
+  - /paths: default
+  - /data: default
+  - _self_
+
+url: ${data.archive_url}
+sha256: ${oc.env:PDC_DATASET_SHA256,""}
+archive_name: merged_dataset.rar
+min_classes: 100
+force: false
