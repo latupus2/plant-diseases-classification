@@ -132,6 +132,10 @@ poetry run pdc fetch-data --archive=... --force --filter_split=True
 
 `prepare-data` проверяет целостность, строит `data/splits/manifest.csv`, `data/classes/classes.json` и `data/splits/stats.json`. Команда идемпотентна; `--force` перезаписывает производные файлы.
 
+```bash
+poetry run pdc prepare-data
+```
+
 ## Train
 
 Fast-режим — режим по умолчанию: по 24 изображения на класс для train и по 8 для val, 3 эпохи. Он нужен для быстрой проверки пайплайна; full-режим использует весь split и 30 эпох.
