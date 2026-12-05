@@ -82,8 +82,8 @@
 git clone <repository-url>
 cd plant-diseases-classification
 
-# Python-зависимости проекта ставятся в .venv рядом с репозиторием
-poetry config virtualenvs.in-project true --local
+# Python-зависимости
+# Poetry ставит их в активное окружение
 poetry install
 
 # Node-зависимости
