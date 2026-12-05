@@ -17,6 +17,10 @@ from plant_diseases_classification.paths import PROJECT_ROOT
 CLASSES_FILE = PROJECT_ROOT / "data" / "classes" / "classes.json"
 
 
+@pytest.mark.skipif(
+    not CLASSES_FILE.is_file(),
+    reason="data/classes/classes.json is generated; run `pdc prepare-data`",
+)
 def test_class_space_has_137_conditions() -> None:
     space = load_class_space(CLASSES_FILE)
     assert space.version == "2026.2"

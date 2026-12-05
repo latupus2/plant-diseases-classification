@@ -8,15 +8,49 @@ from pathlib import Path
 from omegaconf import OmegaConf
 
 from plant_diseases_classification.export.triton_repo import build_triton_repo
-from plant_diseases_classification.paths import PROJECT_ROOT
 
-CLASSES_FILE = PROJECT_ROOT / "data" / "classes" / "classes.json"
+
+def write_classes_file(tmp_path: Path) -> Path:
+    """Write a minimal valid class space so the test does not need the dataset."""
+    classes_file = tmp_path / "classes.json"
+    classes_file.write_text(
+        json.dumps(
+            {
+                "version": "test",
+                "crops": [
+                    {"id": "apple", "name_en": "Apple", "name_ru": "Apple"},
+                    {"id": "tomato", "name_en": "Tomato", "name_ru": "Tomato"},
+                ],
+                "conditions": [
+                    {
+                        "label": "apple___scab",
+                        "crop_id": "apple",
+                        "condition_id": "scab",
+                        "is_healthy": False,
+                        "name_en": "Scab",
+                        "name_ru": "Scab",
+                    },
+                    {
+                        "label": "tomato___blight",
+                        "crop_id": "tomato",
+                        "condition_id": "blight",
+                        "is_healthy": False,
+                        "name_en": "Blight",
+                        "name_ru": "Blight",
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return classes_file
 
 
 def make_config(tmp_path: Path, source: Path) -> OmegaConf:
+    classes_file = write_classes_file(tmp_path)
     return OmegaConf.create(
         {
-            "data": {"classes_file": str(CLASSES_FILE), "image_size": 256},
+            "data": {"classes_file": str(classes_file), "image_size": 256},
             "model": {"name": "resnet50_twohead", "version": "2026.2"},
             "paths": {
                 "triton_repo_dir": str(tmp_path / "repository"),
