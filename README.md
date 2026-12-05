@@ -116,7 +116,7 @@ poetry run dvc pull
 ```bash
 # Google Drive: ссылка вида https://drive.google.com/file/d/<id>/view
 poetry run pdc fetch-data \
-  --url="https://drive.google.com/file/d/<id>/view" \
+  --url="https://drive.google.com/file/d/10VK4kEN-LEQrWUYx0wrJRgOAtUtl7nC7/view?usp=sharing" \
   --force
 
 # уже скачанный архив
