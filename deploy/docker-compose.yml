@@ -14,21 +14,6 @@ services:
       retries: 10
     restart: unless-stopped
 
-  mlflow:
-    image: ghcr.io/mlflow/mlflow:v2.19.0
-    container_name: plant-disease-mlflow
-    command: >
-      mlflow server
-      --host 0.0.0.0
-      --port 8080
-      --backend-store-uri sqlite:////mlflow/mlflow.db
-      --default-artifact-root /mlflow/artifacts
-    ports:
-      - '127.0.0.1:8080:8080'
-    volumes:
-      - mlflow_data:/mlflow
-    restart: unless-stopped
-
   triton:
     image: nvcr.io/nvidia/tritonserver:25.01-py3
     container_name: plant-disease-triton
@@ -112,4 +97,3 @@ services:
 volumes:
   uploads:
   redis_data:
-  mlflow_data:

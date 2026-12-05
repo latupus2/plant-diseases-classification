@@ -91,7 +91,7 @@ def download_archive(
 
     resume_from = part.stat().st_size if part.exists() else 0
     headers = {
-        "User-Agent": "PlantDiseasesClassification/1.0",
+        "User-Agent": "plant-diseases-classification/1.0",
         "Accept-Encoding": "identity",
     }
     if resume_from:
@@ -168,9 +168,7 @@ def extract_archive(archive: str | Path, destination: str | Path) -> None:
 
     tar_executable = shutil.which("tar")
     if not tar_executable:
-        raise DataArchiveError(
-            f"Cannot extract {source}: install tar/bsdtar or use a zip archive"
-        )
+        raise DataArchiveError(f"Cannot extract {source}: install tar/bsdtar or use a zip archive")
     result = subprocess.run(
         [tar_executable, "-xf", str(source), "-C", str(target)],
         capture_output=True,
@@ -258,9 +256,7 @@ def hydrate_dataset(
     raw_dir = Path(str(cfg.data.raw_dataset))
     project_root = Path(str(cfg.paths.project_root))
     archive_url = str(url or cfg.get("url") or cfg.data.get("archive_url") or "").strip()
-    local_archive = str(
-        archive or cfg.get("archive") or cfg.data.get("archive_path") or ""
-    ).strip()
+    local_archive = str(archive or cfg.get("archive") or cfg.data.get("archive_path") or "").strip()
 
     downloads_dir = Path(
         str(cfg.get("downloads_dir") or (Path(str(cfg.paths.artifacts_dir)) / "downloads"))

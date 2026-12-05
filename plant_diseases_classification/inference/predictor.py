@@ -19,7 +19,6 @@ from plant_diseases_classification.inference.postprocessing import (
 from plant_diseases_classification.inference.preprocessing import compute_warnings, prepare_batch
 from plant_diseases_classification.inference.triton_backend import TritonBackend
 from plant_diseases_classification.inference.types import Prediction
-from plant_diseases_classification.paths import PROJECT_ROOT
 from plant_diseases_classification.training.metadata import read_metadata
 
 LOGGER = logging.getLogger(__name__)
@@ -110,10 +109,6 @@ def _resolve_classes_file(data_cfg: DictConfig) -> Path:
     path = Path(str(data_cfg.classes_file))
     if path.is_file():
         return path
-    fallback = PROJECT_ROOT / "backend" / "config" / "classes.json"
-    if fallback.is_file():
-        LOGGER.warning("classes file %s is missing; using %s", path, fallback)
-        return fallback
     raise FileNotFoundError(
         f"classes file not found: {path}. Run `pdc prepare-data` or `dvc pull`."
     )

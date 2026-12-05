@@ -34,9 +34,7 @@ def filter_split(
     frame["path"] = frame["path"].str.replace("\\", "/", regex=False)
 
     available = {
-        path.relative_to(dataset).as_posix()
-        for path in dataset.rglob("*")
-        if path.is_file()
+        path.relative_to(dataset).as_posix() for path in dataset.rglob("*") if path.is_file()
     }
     filtered = frame[frame["path"].isin(available)].copy()
     if filtered.empty:

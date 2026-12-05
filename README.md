@@ -2,7 +2,7 @@
 
 **Версия:** 0.2 · **Компоненты:** ML, backend, frontend, worker, Triton
 
-Рабочее название репозитория — `PlantDiseasesClassification`. Это полный монорепозиторий проекта: данные и DVC, обучение на PyTorch Lightning, эксперименты в MLflow, экспорт в ONNX/TensorRT, инференс через Triton Inference Server, Express API, Redis-worker и React-интерфейс.
+Рабочее название репозитория — `plant-diseases-classification`. Это полный монорепозиторий проекта: данные и DVC, обучение на PyTorch Lightning, эксперименты в MLflow, экспорт в ONNX/TensorRT, инференс через Triton Inference Server, Express API, Redis-worker и React-интерфейс.
 
 ## Постановка задачи
 
@@ -61,7 +61,7 @@
 - **Backend** — Express API: принимает multipart `file`, проверяет JPEG и размер, сохраняет файл, ставит задачу в Redis и отдаёт `202`; consumer переносит результат worker-а в Redis-отчёт.
 - **Worker** — Python-процесс: читает `q:jobs`, вызывает Triton по HTTP, публикует результат в `q:results`, поддерживает retry/dead-letter и heartbeat.
 - **Triton** — inference-сервер с ONNX CPU-конфигурацией по умолчанию и TensorRT GPU-override; model repository генерируется командой `pdc build-triton-repo`.
-- **MLflow** — трекинг экспериментов на `127.0.0.1:8080`, артефакты и графики в `plots/`.
+- **MLflow** — отдельный контейнер для трекинга экспериментов на `127.0.0.1:8080`; запускается отдельно от serving-стека, артефакты и графики также сохраняются в `plots/`.
 
 Контракт API:
 
@@ -80,7 +80,7 @@
 
 ```bash
 git clone <repository-url>
-cd PlantDiseasesClassification
+cd plant-diseases-classification
 
 # Python-зависимости проекта ставятся в .venv рядом с репозиторием
 poetry config virtualenvs.in-project true --local
@@ -137,11 +137,11 @@ poetry run pdc fetch-data --archive=... --force --filter_split=True
 Fast-режим — режим по умолчанию: по 24 изображения на класс для train и по 8 для val, 3 эпохи. Он нужен для быстрой проверки пайплайна; full-режим использует весь split и 30 эпох.
 
 ```bash
-# MLflow-сервер (в отдельном терминале)
-poetry run mlflow server \
-  --host 127.0.0.1 --port 8080 \
-  --backend-store-uri sqlite:///mlflow.db \
-  --default-artifact-root ./mlruns
+# MLflow-контейнер (отдельный compose-файл, отдельный volume)
+docker compose -f deploy/docker-compose.mlflow.yml up -d
+# UI: http://127.0.0.1:8080
+# Старые прогоны из локальных mlflow.db/mlruns в контейнере не видны;
+# для них можно по-прежнему запустить `poetry run mlflow server` на хосте.
 
 # Быстрое обучение
 poetry run pdc train --config_name=train/fast
@@ -232,7 +232,14 @@ poetry run pdc build-triton-repo --config_name=build_triton_repo \
 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up --build
 ```
 
-Поднимаются Redis, MLflow (`127.0.0.1:8080`), Triton (`8000–8002`), API (`8081`), worker и UI (`80`). Перед запуском должен существовать `artifacts/triton_repo` и `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json` (только для чтения).
+Поднимаются пять контейнеров: Redis, Triton (`8000–8002`), API (`8081`), worker и UI (`80`). MLflow в этот стек не входит — он запускается отдельно:
+
+```bash
+docker compose -f deploy/docker-compose.mlflow.yml up -d
+# UI: http://127.0.0.1:8080
+```
+
+Перед запуском должны существовать `artifacts/triton_repo` и `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json` (только для чтения).
 
 ## Infer
 

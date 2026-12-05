@@ -42,7 +42,8 @@ const config = {
   },
 
   // Справочник классов
-  classesFile: process.env.CLASSES_FILE || path.join(__dirname, '..', 'config', 'classes.json'),
+  classesFile:
+    process.env.CLASSES_FILE || path.join(__dirname, '..', '..', 'data', 'classes', 'classes.json'),
 
   logLevel: process.env.LOG_LEVEL || 'info',
 };
