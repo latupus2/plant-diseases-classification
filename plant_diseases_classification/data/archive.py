@@ -4,6 +4,16 @@ The dataset itself is distributed as a single public archive (for example on
 Google Drive).  DVC only sees the unpacked directory: ``dvc add`` hashes it and
 copies the objects into ``.dvc/cache``, so later ``dvc checkout`` calls work
 without any remote.
+
+The archive is expected to contain both the image tree and the frozen split::
+
+    merged_dataset/<class>/<image>
+    splits/split.csv
+    splits/params.json
+    splits/report.md
+
+``manifest.csv`` and ``stats.json`` are derived and may be omitted; when they
+are present they are installed as well.
 """
 
 from __future__ import annotations
@@ -26,6 +36,7 @@ from typing import Any, Dict, Optional
 LOGGER = logging.getLogger(__name__)
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
+SPLIT_FILENAMES = ("split.csv", "manifest.csv", "params.json", "report.md", "stats.json")
 GDRIVE_HOSTS = {"drive.google.com", "drive.usercontent.google.com"}
 GDRIVE_ID_PATTERNS = (
     re.compile(r"/file/d/([A-Za-z0-9_-]{10,})"),
@@ -66,7 +77,7 @@ def resolve_archive_url(url: str) -> str:
     )
 
 
-def guess_archive_name(url: str, *, default: str = "merged_dataset.rar") -> str:
+def guess_archive_name(url: str, *, default: str = "merged_dataset.zip") -> str:
     """Pick a stable local file name for an archive URL."""
     parsed = urllib.parse.urlparse(url)
     name = Path(parsed.path).name
@@ -243,6 +254,29 @@ def validate_dataset(root: str | Path, *, min_classes: int = 1) -> Dict[str, Any
     return {"classes": len(class_dirs), "images": images}
 
 
+def _find_splits_root(staging: Path) -> Optional[Path]:
+    """Return the archive's top-level ``splits/`` directory, if present."""
+    candidate = staging / "splits"
+    if (candidate / "split.csv").is_file():
+        return candidate
+    return None
+
+
+def _install_splits(source: Path, destination: Path) -> Optional[Path]:
+    """Copy the known frozen-split files into ``destination``."""
+    destination.mkdir(parents=True, exist_ok=True)
+    copied = []
+    for name in SPLIT_FILENAMES:
+        candidate = source / name
+        if candidate.is_file():
+            shutil.copy2(candidate, destination / name)
+            copied.append(name)
+    if not copied:
+        return None
+    LOGGER.info("installed split files into %s: %s", destination, ", ".join(copied))
+    return destination
+
+
 def hydrate_dataset(
     cfg,
     *,
@@ -285,29 +319,62 @@ def hydrate_dataset(
 
     min_classes = int(cfg.get("min_classes", 100))
     dataset_root = find_dataset_root(staging, min_classes=min_classes)
+    splits_root = _find_splits_root(staging)
+    if splits_root is not None and dataset_root.resolve() == staging.resolve():
+        raise DataArchiveError(
+            "Archive contains 'splits/' but the dataset is not under a top-level "
+            "'merged_dataset/' directory. Expected layout: merged_dataset/<class>/<image> "
+            "and splits/split.csv."
+        )
     counts = validate_dataset(dataset_root, min_classes=min_classes)
     LOGGER.info("archive contains %s classes and %s images", counts["classes"], counts["images"])
 
     backup: Optional[Path] = None
+    install_split_only = False
     if raw_dir.exists():
         if not force:
-            raise DataArchiveError(
-                f"Dataset already exists: {raw_dir}. Re-run with --force to replace it."
+            existing_classes = (
+                sum(1 for entry in raw_dir.iterdir() if entry.is_dir())
+                if raw_dir.is_dir()
+                else 0
             )
-        backup_dir = Path(str(cfg.paths.artifacts_dir)) / "backup"
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        backup = backup_dir / f"{raw_dir.name}-{time.strftime('%Y%m%d-%H%M%S')}"
-        LOGGER.info("moving the existing dataset to %s", backup)
-        raw_dir.rename(backup)
+            if splits_root is not None and existing_classes >= min_classes:
+                LOGGER.info(
+                    "dataset already present at %s; installing the frozen split only",
+                    raw_dir,
+                )
+                install_split_only = True
+            else:
+                raise DataArchiveError(
+                    f"Dataset already exists: {raw_dir}. Re-run with --force to replace it."
+                )
+        else:
+            backup_dir = Path(str(cfg.paths.artifacts_dir)) / "backup"
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            backup = backup_dir / f"{raw_dir.name}-{time.strftime('%Y%m%d-%H%M%S')}"
+            LOGGER.info("moving the existing dataset to %s", backup)
+            raw_dir.rename(backup)
 
-    raw_dir.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(dataset_root), str(raw_dir))
+    if not install_split_only:
+        raw_dir.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(dataset_root), str(raw_dir))
+
+    split_setting = cfg.data.get("split_file")
+    split_file = Path(str(split_setting)) if split_setting else None
+    installed_splits: Optional[Path] = None
+    if splits_root is not None and split_file is not None:
+        installed_splits = _install_splits(splits_root, split_file.parent)
+    elif split_file is None or not split_file.is_file():
+        LOGGER.warning(
+            "Archive has no 'splits/' directory and no frozen split is configured; "
+            "`pdc prepare-data` will fail until a frozen split is provided."
+        )
+
     shutil.rmtree(staging, ignore_errors=True)
 
     split_stats: Optional[Dict[str, Any]] = None
     if filter_split:
-        split_file = Path(str(cfg.data.split_file))
-        if split_file.is_file():
+        if split_file is not None and split_file.is_file():
             from plant_diseases_classification.data.split_filter import filter_split as run_filter
 
             split_stats = run_filter(split_file, raw_dir, split_file)
@@ -322,6 +389,7 @@ def hydrate_dataset(
         "archive": str(archive_path),
         "backup": str(backup) if backup else None,
         "split": split_stats,
+        "splits": str(installed_splits) if installed_splits else None,
         "dvc_added": dvc_added,
     }
 

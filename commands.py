@@ -42,7 +42,7 @@ def prepare_data(force: bool = False, *overrides: str) -> Dict[str, Any]:
     from plant_diseases_classification.data.download import download_data
     from plant_diseases_classification.data.manifest import prepare_dataset
 
-    download_data(cfg, force=bool(force))
+    download_data(cfg, force=bool(force), require_split=True)
     result = prepare_dataset(cfg)
     return {
         "rows": int(len(result["manifest"])),
