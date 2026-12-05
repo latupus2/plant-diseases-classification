@@ -112,27 +112,22 @@ docker stop pdc-redis-e2e
 
 ### Данные и DVC
 
-DVC-метаданные (`data/raw.dvc`, `data/splits.dvc`) лежат в репозитории, но default remote в `.dvc/config` — локальный путь `../../dvc-storage` (каталог вне репозитория). Он не попадает в Git и недоступен при обычном клоне с GitHub, поэтому `dvc pull` на свежем клоне сработает только там, где этот remote реально настроен.
+DVC-метаданные (`data/raw.dvc`, `data/splits.dvc`) лежат в репозитории, но default remote в `.dvc/config` — локальный путь `../../dvc-storage` (каталог вне репозитория). Он не попадает в Git и недоступен при обычном клоне с GitHub, поэтому `dvc pull` на свежем клоне сработает только там, где этот remote настроен.
 
-Для fresh clone используйте архив датасета. Архив должен содержать и изображения, и frozen split:
+Для свежего клона используйте архив датасета. Архив должен содержать и изображения, и frozen split:
 
 ```text
 merged_dataset.zip
 ├── merged_dataset/<class>/<image>
 └── splits/
-    ├── split.csv        # обязательный
-    ├── params.json
-    ├── report.md
-    ├── manifest.csv     # опционально
-    └── stats.json       # опционально
+    ├── split.csv 
 ```
 
 `pdc fetch-data` скачивает/распаковывает архив, устанавливает `data/raw/merged_dataset` и `data/splits/*`, затем добавляет raw в локальный DVC cache (`dvc add data/raw`):
 
 ```bash
-# Google Drive: ссылка вида https://drive.google.com/file/d/<id>/view
 poetry run pdc fetch-data \
-  --url="https://drive.google.com/file/d/10VK4kEN-LEQrWUYx0wrJRgOAtUtl7nC7/view?usp=sharing" \
+  --url="тут будет ссылка" \
   --force
 
 # уже скачанный локальный архив
