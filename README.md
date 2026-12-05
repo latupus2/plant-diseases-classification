@@ -105,7 +105,7 @@ cd backend && npm test && cd ..
 
 ### Данные и DVC
 
-DVC уже инициализирован; локальный remote настраивается в `.dvc/config` (по умолчанию `../../dvc-storage` относительно `.dvc`; в текущем окружении это `S:\Code\NSU\DeadLeaf\dvc-storage`). После клонирования:
+DVC уже инициализирован; локальный remote настраивается в `.dvc/config` (по умолчанию `../../dvc-storage` относительно `.dvc`). После клонирования:
 
 ```bash
 poetry run dvc pull
@@ -140,8 +140,6 @@ Fast-режим — режим по умолчанию: по 24 изображе
 # MLflow-контейнер (отдельный compose-файл, отдельный volume)
 docker compose -f deploy/docker-compose.mlflow.yml up -d
 # UI: http://127.0.0.1:8080
-# Старые прогоны из локальных mlflow.db/mlruns в контейнере не видны;
-# для них можно по-прежнему запустить `poetry run mlflow server` на хосте.
 
 # Быстрое обучение
 poetry run pdc train --config_name=train/fast
@@ -321,6 +319,3 @@ tests/                           pytest
 commands.py                      единая точка входа CLI (Fire + Hydra Compose API)
 ```
 
-## Лицензия и ограничения
-
-Изображения и веса не коммитятся в Git. Результат классификации носит справочный характер и не заменяет консультацию агронома. TensorRT-исполнение требует NVIDIA GPU и Container Toolkit; ONNX CPU остаётся рабочим fallback-вариантом.
