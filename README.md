@@ -51,7 +51,7 @@
 
 Веса инициализируются с ImageNet-чекпоинта (если задан `model.init_checkpoint`), затем fine-tuning идёт с AdamW, cosine-расписанием и label smoothing. Реализация совместима с reference-чекпоинтами и контрактом serving: на выходе две логит-матрицы, температуры `0.6703200460356393` (crop) и `0.8187307530779818` (condition), затем совместные вероятности и статус `ok/uncertain/unsupported`.
 
-Обучение — PyTorch Lightning: `LightningModule`, `LightningDataModule`, `ModelCheckpoint`, `EarlyStopping`, `LearningRateMonitor`, EMA-callback и callback для графиков. Гиперпараметры и пути вынесены в Hydra-конфиги `configs/`, без магических констант в коде.
+Обучение — PyTorch Lightning: `LightningModule`, `LightningDataModule`, `ModelCheckpoint`, `EarlyStopping`, `LearningRateMonitor`, EMA-callback и callback для графиков. Гиперпараметры и пути вынесены в Hydra-конфиги `configs/`.
 
 ## Внедрение
 
