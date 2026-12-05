@@ -127,7 +127,7 @@ merged_dataset.zip
 
 ```bash
 poetry run pdc fetch-data \
-  --url="тут будет ссылка" \
+  --url="https://drive.google.com/file/d/1XB1Lvx9HzjH0zy7P3p-XpaXLsnwXFBhR/view?usp=sharing" \
   --force
 
 # уже скачанный локальный архив
