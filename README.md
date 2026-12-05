@@ -76,7 +76,7 @@
 
 ## Setup
 
-Требования: Python `3.11–3.12`, Poetry `>=2.0`, Node.js `24+`, Docker Desktop (для Triton/TensorRT), NVIDIA Container Toolkit — только для GPU-варианта TensorRT.
+Требования: Python `3.11–3.12`, Poetry `>=2.0`, Node.js `24+`, Docker, NVIDIA Container Toolkit — только для GPU-варианта TensorRT.
 
 ```bash
 git clone <repository-url>
