@@ -100,18 +100,34 @@ poetry run pre-commit install
 poetry run pre-commit run -a
 poetry run pytest -q
 cd frontend && npm run check && cd ..
+```
+
+`backend` e2e-тест (`npm test`) требует доступный Redis на `localhost:6379` (`REDIS_URL`). Основной Docker Compose не публикует Redis на хост (он доступен только внутри docker-сети), поэтому для локальной проверки поднимите отдельный ephemeral Redis:
+
+```bash
+docker run --rm -d -p 6379:6379 --name pdc-redis-e2e redis:7-alpine
 cd backend && npm test && cd ..
+docker stop pdc-redis-e2e
 ```
 
 ### Данные и DVC
 
-DVC уже инициализирован; локальный remote настраивается в `.dvc/config` (по умолчанию `../../dvc-storage` относительно `.dvc`). После клонирования:
+DVC-метаданные (`data/raw.dvc`, `data/splits.dvc`) лежат в репозитории, но default remote в `.dvc/config` — локальный путь `../../dvc-storage` (каталог вне репозитория). Он не попадает в Git и недоступен при обычном клоне с GitHub, поэтому `dvc pull` на свежем клоне сработает только там, где этот remote реально настроен.
 
-```bash
-poetry run dvc pull
+Для fresh clone используйте архив датасета. Архив должен содержать и изображения, и frozen split:
+
+```text
+merged_dataset.zip
+├── merged_dataset/<class>/<image>
+└── splits/
+    ├── split.csv        # обязательный
+    ├── params.json
+    ├── report.md
+    ├── manifest.csv     # опционально
+    └── stats.json       # опционально
 ```
 
-Если remote недоступен, используйте публичный архив. `fetch-data` скачивает его без авторизации (Google Drive, Hugging Face, любой HTTPS), проверяет SHA-256 при необходимости, распаковывает в `data/raw/merged_dataset` и выполняет `dvc add data/raw`, наполняя `.dvc/cache`:
+`pdc fetch-data` скачивает/распаковывает архив, устанавливает `data/raw/merged_dataset` и `data/splits/*`, затем добавляет raw в локальный DVC cache (`dvc add data/raw`):
 
 ```bash
 # Google Drive: ссылка вида https://drive.google.com/file/d/<id>/view
@@ -119,22 +135,26 @@ poetry run pdc fetch-data \
   --url="https://drive.google.com/file/d/10VK4kEN-LEQrWUYx0wrJRgOAtUtl7nC7/view?usp=sharing" \
   --force
 
-# уже скачанный архив
+# уже скачанный локальный архив
 poetry run pdc fetch-data \
-  --archive=artifacts/downloads/merged_dataset.rar \
+  --archive=artifacts/downloads/merged_dataset.zip \
   --force
 
 # если архив — подмножество текущего датасета, отфильтровать split
 poetry run pdc fetch-data --archive=... --force --filter_split=True
 ```
 
-После этого `dvc checkout` восстанавливает `data/raw` из локального кэша без remote. Старый датасет при `--force` не удаляется, а переносится в `artifacts/backup/`.
-
-`prepare-data` проверяет целостность, строит `data/splits/manifest.csv`, `data/classes/classes.json` и `data/splits/stats.json`. Команда идемпотентна; `--force` перезаписывает производные файлы.
+После этого `prepare-data` проверяет целостность и собирает производные файлы (`data/splits/manifest.csv`, `data/classes/classes.json`, `data/splits/stats.json`) на основе frozen `split.csv`. Команда идемпотентна; `--force` перезаписывает производные файлы.
 
 ```bash
 poetry run pdc prepare-data
 ```
+
+Примечания:
+
+- `dvc pull` используйте только если у вас есть доступ к актуальному DVC remote.
+- `--force` при `fetch-data` не удаляет старый датасет безвозвратно: он переносится в `artifacts/backup/`. Если raw уже на месте, а не хватает только `splits/`, `fetch-data`/bootstrap дотянет split из архива без перезаписи картинок.
+- `split.csv` обязателен: `prepare-data` не генерирует split, а использует frozen-версию.
 
 ## Train
 
