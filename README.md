@@ -20,8 +20,6 @@
 
 Основная метрика — **macro F1-score** (усреднённая по классам, а не по объектам), так как датасет несбалансирован. Дополнительно отслеживаются accuracy, top-3 accuracy, accuracy по культуре, expected calibration error (ECE), confusion matrix и per-class F1, чтобы видеть, какие болезни модель путает между собой. Все графики обучения и тестирования сохраняются в `plots/` и логируются в MLflow.
 
-Ориентир по качеству на тестовой выборке (reference-конфигурация ResNet-50 two-head): accuracy `0.9382`, macro-F1 `0.8956`, top-3 `0.9854`, crop accuracy `0.9890`, ECE `0.0154`. Порог `ok` для serving-варианта — `0.8718`.
-
 ## Валидация
 
 Используется зафиксированный стратифицированный split `80/10/10` (`train/val/test`), построенный с учётом near-duplicate cluster: изображения одного растения/партии не должны одновременно попадать в train и test. Split хранится в `data/splits/split.csv` и версионируется через DVC, поэтому все запуски сравнимы между собой. Валидационная выборка используется для early stopping и выбора чекпоинта, тестовая — только для финальной оценки и отчёта.
@@ -83,7 +81,9 @@ git clone <repository-url>
 cd plant-diseases-classification
 
 # Python-зависимости
-# Poetry ставит их в активное окружение
+# Poetry устанавливает зависимости в активное виртуальное окружение.
+# Если активного окружения нет, Poetry создаст собственное окружение проекта
+# (проверить: poetry env info).
 poetry install
 
 # Node-зависимости
@@ -120,7 +120,16 @@ DVC-метаданные (`data/raw.dvc`, `data/splits.dvc`) лежат в ре�
 merged_dataset.zip
 ├── merged_dataset/<class>/<image>
 └── splits/
-    ├── split.csv 
+    └── split.csv        # обязательный frozen split
+```
+
+Минимальный формат `split.csv` (пути относительны к корню датасета, `label` — в нижнем регистре):
+
+```csv
+source,path,label,split,near_dup_cluster
+merged_dataset,Apple___black_rot/0001.jpg,apple___black_rot,train,12
+merged_dataset,Apple___black_rot/0002.jpg,apple___black_rot,val,12
+merged_dataset,Apple___black_rot/0003.jpg,apple___black_rot,test,13
 ```
 
 `pdc fetch-data` скачивает/распаковывает архив, устанавливает `data/raw/merged_dataset` и `data/splits/*`, затем добавляет raw в локальный DVC cache (`dvc add data/raw`):
@@ -165,8 +174,11 @@ poetry run pdc train --config_name=train/fast
 
 # Полное обучение
 poetry run pdc train --config_name=train/full
+```
 
-# Переопределения через Hydra
+Опционально: любые параметры из Hydra-конфига можно переопределить прямо в команде (полезно для отладки/экспериментов, основной конфиг менять не обязательно):
+
+```bash
 poetry run pdc train --config_name=train/fast \
   trainer.max_epochs=1 data.max_images_per_class=8
 ```
@@ -225,29 +237,44 @@ poetry run pdc export-tensorrt --config_name=export_tensorrt
 
 ### Triton repository
 
-```bash
-# ONNX CPU (по умолчанию)
-poetry run pdc build-triton-repo --config_name=build_triton_repo
+`pdc build-triton-repo` собирает model repository для Triton: `config.pbtxt`, версию модели (`1/model.onnx` или `1/model.plan`) и копию `classes.json`.
 
-# TensorRT GPU
-poetry run pdc build-triton-repo --config_name=build_triton_repo \
-  triton=tensorrt
-```
-
-Команда создаёт `artifacts/triton_repo/plant_disease/config.pbtxt`, версию `1/model.onnx` (или `model.plan`) и копию `classes.json`.
+По умолчанию репозиторий собирается в `artifacts/triton_repo` (путь `paths.triton_repo_dir`). Для TensorRT можно собрать в тот же каталог или в отдельный — через `paths.triton_repo_dir=...`.
 
 ### Docker Compose
 
+Выберите один вариант (поднимать оба одновременно не нужно).
+
+#### Вариант A: ONNX / CPU (по умолчанию)
+
 ```bash
+# 1. Собрать Triton repository (ONNX) в artifacts/triton_repo
+poetry run pdc build-triton-repo --config_name=build_triton_repo
+
+# 2. Подготовить env и поднять стек
 cp deploy/.env.example deploy/.env
 docker compose -f deploy/docker-compose.yml up --build
+```
 
-# GPU/TensorRT-вариант: сначала соберите TensorRT-репозиторий
+#### Вариант B: TensorRT / GPU
+
+Требуется NVIDIA GPU + NVIDIA Container Toolkit. TensorRT plan должен быть собран под ту же версию TRT, что и образ Triton (`25.01`).
+
+```bash
+# 1. Собрать TensorRT model repository в отдельную папку
 poetry run pdc build-triton-repo --config_name=build_triton_repo \
   triton=tensorrt paths.triton_repo_dir=artifacts/triton_repo_tensorrt
-# в deploy/.env: TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
+
+# 2. Указать этот репозиторий в deploy/.env
+# TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
+
+# 3. Поднять стек с GPU-override для Triton
+cp deploy/.env.example deploy/.env
+# отредактируйте deploy/.env: TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up --build
 ```
+
+Отличие от команды в варианте A: `triton=tensorrt` переключает backend на TensorRT, а `paths.triton_repo_dir=...` кладёт репозиторий в отдельную папку, чтобы не перезаписывать ONNX-репозиторий и чтобы `deploy/.env` явно указывал на нужный вариант.
 
 Поднимаются пять контейнеров: Redis, Triton (`8000–8002`), API (`8081`), worker и UI (`80`). MLflow в этот стек не входит — он запускается отдельно:
 
@@ -256,7 +283,7 @@ docker compose -f deploy/docker-compose.mlflow.yml up -d
 # UI: http://127.0.0.1:8080
 ```
 
-Перед запуском должны существовать `artifacts/triton_repo` и `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json` (только для чтения).
+Перед запуском должны существовать Triton model repository (путь из `TRITON_MODEL_REPOSITORY`, по умолчанию `../artifacts/triton_repo`), `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json` (только для чтения).
 
 ## Infer
 
