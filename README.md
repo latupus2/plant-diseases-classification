@@ -125,12 +125,11 @@ merged_dataset.zip
 
 Минимальный формат `split.csv` (пути относительны к корню датасета, `label` — в нижнем регистре):
 
-```csv
-source,path,label,split,near_dup_cluster
-merged_dataset,Apple___black_rot/0001.jpg,apple___black_rot,train,12
-merged_dataset,Apple___black_rot/0002.jpg,apple___black_rot,val,12
-merged_dataset,Apple___black_rot/0003.jpg,apple___black_rot,test,13
-```
+| source | path | label | split | near_dup_cluster |
+| --- | --- | --- | --- | --- |
+| merged_dataset | Apple___black_rot/0001.jpg | apple___black_rot | train | 12 |
+| merged_dataset | Apple___black_rot/0002.jpg | apple___black_rot | val | 12 |
+| merged_dataset | Apple___black_rot/0003.jpg | apple___black_rot | test | 13 |
 
 `pdc fetch-data` скачивает/распаковывает архив, устанавливает `data/raw/merged_dataset` и `data/splits/*`, затем добавляет raw в локальный DVC cache (`dvc add data/raw`):
 
