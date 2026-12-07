@@ -4,6 +4,8 @@
 
 Рабочее название репозитория — `plant-diseases-classification`. Это полный монорепозиторий проекта: данные и DVC, обучение на PyTorch Lightning, эксперименты в MLflow, экспорт в ONNX/TensorRT, инференс через Triton Inference Server, Express API, Redis-worker и React-интерфейс.
 
+# СМЫСЛОВОЕ СОДЕРЖАНИЕ ПРОЕКТА
+
 ## Постановка задачи
 
 Разрабатывается система автоматической диагностики болезней растений по фотографии листа: пользователь загружает снимок листа (сделанный на телефон или веб-камеру), система классифицирует его по типу заболевания (или отмечает лист как здоровый) и выдаёт вероятность каждого класса. Задача актуальна для сельского хозяйства: ранняя диагностика заболеваний позволяет фермерам вовремя принять меры (обработка, карантин, замена культуры) и снизить потери урожая, при этом не у каждого фермера есть доступ к агроному — мобильное/веб-приложение с моделью может частично закрыть эту потребность.
@@ -72,18 +74,17 @@
 
 Порты по умолчанию: backend `8081`, MLflow `8080`, Triton `8000/8001/8002`, Redis `6379`, frontend dev `5173`, frontend prod `80`.
 
+# ТЕХНИЧЕСКИЕ ДЕТАЛИ РАБОТЫ С ПРОЕКТОМ
+
 ## Setup
 
-Требования: Python `3.11–3.12`, Poetry `>=2.0`, Node.js `24+`, Docker, NVIDIA Container Toolkit — только для GPU-варианта TensorRT.
+Требования: Python `3.11–3.12`, Poetry `>=2.0`, Node.js `24+`, Docker, NVIDIA Container Toolkit — только для GPU-варианта TensorRT, для установки nvdia-toolkit необходим VPN.
 
 ```bash
 git clone <repository-url>
 cd plant-diseases-classification
 
 # Python-зависимости
-# Poetry устанавливает зависимости в активное виртуальное окружение.
-# Если активного окружения нет, Poetry создаст собственное окружение проекта
-# (проверить: poetry env info).
 poetry install
 
 # Node-зависимости
@@ -102,7 +103,7 @@ poetry run pytest -q
 cd frontend && npm run check && cd ..
 ```
 
-`backend` e2e-тест (`npm test`) требует доступный Redis на `localhost:6379` (`REDIS_URL`). Основной Docker Compose не публикует Redis на хост (он доступен только внутри docker-сети), поэтому для локальной проверки поднимите отдельный ephemeral Redis:
+`backend` e2e-тест требует доступный Redis на `localhost:6379` (`REDIS_URL`). Основной Docker Compose не публикует Redis на хост (он доступен только внутри docker-сети), поэтому для локальной проверки поднимается отдельный тестовый Redis:
 
 ```bash
 docker run --rm -d -p 6379:6379 --name pdc-redis-e2e redis:7-alpine
@@ -114,22 +115,23 @@ docker stop pdc-redis-e2e
 
 DVC-метаданные (`data/raw.dvc`, `data/splits.dvc`) лежат в репозитории, но default remote в `.dvc/config` — локальный путь `../../dvc-storage` (каталог вне репозитория). Он не попадает в Git и недоступен при обычном клоне с GitHub, поэтому `dvc pull` на свежем клоне сработает только там, где этот remote настроен.
 
-Для свежего клона используйте архив датасета. Архив должен содержать и изображения, и frozen split:
+Для свежего клона используйте архив датасета. Архив должен содержать и изображения, и split.
+Ожидаемая структура архива:
 
 ```text
 merged_dataset.zip
 ├── merged_dataset/<class>/<image>
 └── splits/
-    └── split.csv        # обязательный frozen split
+    └── split.csv
 ```
 
 Минимальный формат `split.csv` (пути относительны к корню датасета, `label` — в нижнем регистре):
 
-| source | path | label | split | near_dup_cluster |
-| --- | --- | --- | --- | --- |
-| merged_dataset | Apple___black_rot/0001.jpg | apple___black_rot | train | 12 |
-| merged_dataset | Apple___black_rot/0002.jpg | apple___black_rot | val | 12 |
-| merged_dataset | Apple___black_rot/0003.jpg | apple___black_rot | test | 13 |
+| source         | path                          | label                | split | near_dup_cluster |
+| -------------- | ----------------------------- | -------------------- | ----- | ---------------- |
+| merged_dataset | Apple\_\_\_black_rot/0001.jpg | apple\_\_\_black_rot | train | 11               |
+| merged_dataset | Apple\_\_\_black_rot/0002.jpg | apple\_\_\_black_rot | val   | 12               |
+| merged_dataset | Apple\_\_\_black_rot/0003.jpg | apple\_\_\_black_rot | test  | 13               |
 
 `pdc fetch-data` скачивает/распаковывает архив, устанавливает `data/raw/merged_dataset` и `data/splits/*`, затем добавляет raw в локальный DVC cache (`dvc add data/raw`):
 
@@ -137,17 +139,18 @@ merged_dataset.zip
 poetry run pdc fetch-data \
   --url="https://drive.google.com/file/d/1XB1Lvx9HzjH0zy7P3p-XpaXLsnwXFBhR/view?usp=sharing" \
   --force
+```
 
+Также можно использовать локальный архив. Для этого нужно выполнить:
+
+```bash
 # уже скачанный локальный архив
 poetry run pdc fetch-data \
   --archive=artifacts/downloads/merged_dataset.zip \
   --force
-
-# если архив — подмножество текущего датасета, отфильтровать split
-poetry run pdc fetch-data --archive=... --force --filter_split=True
 ```
 
-После этого `prepare-data` проверяет целостность и собирает производные файлы (`data/splits/manifest.csv`, `data/classes/classes.json`, `data/splits/stats.json`) на основе frozen `split.csv`. Команда идемпотентна; `--force` перезаписывает производные файлы.
+После этого `prepare-data` проверяет целостность и собирает производные файлы (`data/splits/manifest.csv`, `data/classes/classes.json`, `data/splits/stats.json`) на основе `split.csv`. Команда идемпотентна; `--force` перезаписывает производные файлы.
 
 ```bash
 poetry run pdc prepare-data
@@ -157,14 +160,13 @@ poetry run pdc prepare-data
 
 - `dvc pull` используйте только если у вас есть доступ к актуальному DVC remote.
 - `--force` при `fetch-data` не удаляет старый датасет безвозвратно: он переносится в `artifacts/backup/`. Если raw уже на месте, а не хватает только `splits/`, `fetch-data`/bootstrap дотянет split из архива без перезаписи картинок.
-- `split.csv` обязателен: `prepare-data` не генерирует split, а использует frozen-версию.
 
 ## Train
 
-Fast-режим — режим по умолчанию: по 24 изображения на класс для train и по 8 для val, 3 эпохи. Он нужен для быстрой проверки пайплайна; full-режим использует весь split и 30 эпох.
+Доступны 2 режима тренировки. Fast-режим (по умолчанию): по 24 изображения на класс для train и по 8 для val, 3 эпохи. Он нужен для быстрой проверки пайплайна; full-режим использует весь split и 30 эпох.
 
 ```bash
-# MLflow-контейнер (отдельный compose-файл, отдельный volume)
+# Сначала необходимо поднять MLflow-контейнер
 docker compose -f deploy/docker-compose.mlflow.yml up -d
 # UI: http://127.0.0.1:8080
 
@@ -175,7 +177,7 @@ poetry run pdc train --config_name=train/fast
 poetry run pdc train --config_name=train/full
 ```
 
-Опционально: любые параметры из Hydra-конфига можно переопределить прямо в команде (полезно для отладки/экспериментов, основной конфиг менять не обязательно):
+Опционально: любые параметры из Hydra-конфига можно переопределить прямо в команде:
 
 ```bash
 poetry run pdc train --config_name=train/fast \
@@ -202,7 +204,7 @@ poetry run pdc train --config_name=train/full \
 
 Без `--run_id` создаётся новый MLflow run с тегом `resumed=true`; метрики до паузы в него не переносятся. Актуальный файл чекпоинта выбирается из `artifacts/checkpoints/` (`last*.ckpt` или лучший epoch-чекпоинт).
 
-Оценка отдельно:
+Оценка обученной модели производится следующим образом:
 
 ```bash
 poetry run pdc evaluate --config_name=evaluate \
@@ -218,8 +220,9 @@ poetry run pdc evaluate --config_name=evaluate \
 ```bash
 poetry run pdc export-onnx --config_name=export_onnx \
   checkpoint=artifacts/checkpoints/best.ckpt
-# artifacts/onnx/model.onnx
 ```
+
+Результаты сохраняются в artifacts/onnx/model.onnx
 
 Экспорт проверяет численное совпадение ONNX и PyTorch на одном батче; расхождения выше `atol/rtol` из конфига останавливают пайплайн.
 
@@ -229,22 +232,22 @@ TensorRT-сборка выполняется `trtexec` локально либо
 
 ```bash
 poetry run pdc export-tensorrt --config_name=export_tensorrt
-# artifacts/tensorrt/model.plan
 ```
 
+Результаты сохраняются в artifacts/tensorrt/model.plan
 Если `trtexec` не найден в `PATH`, команда запускает его в образе `nvcr.io/nvidia/tensorrt:25.01-py3` с `--gpus all`; путь внутри контейнера задаётся `export.docker_trtexec`, образ — `export.docker_image`. Точность (`fp16/fp32/int8`), профили batch и workspace задаются в `configs/export/tensorrt.yaml`. Версия TensorRT в контейнере должна совпадать с версией Triton (в репозитории — `25.01`).
 
 ### Triton repository
 
 `pdc build-triton-repo` собирает model repository для Triton: `config.pbtxt`, версию модели (`1/model.onnx` или `1/model.plan`) и копию `classes.json`.
 
-По умолчанию репозиторий собирается в `artifacts/triton_repo` (путь `paths.triton_repo_dir`). Для TensorRT можно собрать в тот же каталог или в отдельный — через `paths.triton_repo_dir=...`.
+По умолчанию репозиторий собирается в `artifacts/triton_repo` (путь `paths.triton_repo_dir`). Для TensorRT репозиторий можно собрать в тот же каталог или в отдельный — через `paths.triton_repo_dir=...`.
 
 ### Docker Compose
 
 Выберите один вариант (поднимать оба одновременно не нужно).
 
-#### Вариант A: ONNX / CPU (по умолчанию)
+#### Вариант A: ONNX / CPU
 
 ```bash
 # 1. Собрать Triton repository (ONNX) в artifacts/triton_repo
@@ -261,32 +264,34 @@ docker compose -f deploy/docker-compose.yml up --build
 
 ```bash
 # 1. Собрать TensorRT model repository в отдельную папку
+#    (нужен готовый artifacts/tensorrt/model.plan)
 poetry run pdc build-triton-repo --config_name=build_triton_repo \
   triton=tensorrt paths.triton_repo_dir=artifacts/triton_repo_tensorrt
 
-# 2. Указать этот репозиторий в deploy/.env
-# TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
+# 2. Создать deploy/.env (только если его ещё нет) и указать репозиторий
+cp deploy/.env.example deploy/.env   # не копировать поверх существующего файла
+# в deploy/.env: TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
 
 # 3. Поднять стек с GPU-override для Triton
-cp deploy/.env.example deploy/.env
-# отредактируйте deploy/.env: TRITON_MODEL_REPOSITORY=../artifacts/triton_repo_tensorrt
 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml up --build
 ```
 
 Отличие от команды в варианте A: `triton=tensorrt` переключает backend на TensorRT, а `paths.triton_repo_dir=...` кладёт репозиторий в отдельную папку, чтобы не перезаписывать ONNX-репозиторий и чтобы `deploy/.env` явно указывал на нужный вариант.
 
-Поднимаются пять контейнеров: Redis, Triton (`8000–8002`), API (`8081`), worker и UI (`80`). MLflow в этот стек не входит — он запускается отдельно:
+Поднимаются пять контейнеров: Redis, Triton (`8000–8002`), API (`8081`), worker и UI (`80`). MLflow в этот стек не входит — он запускается отдельно (если не прорводилось обучение, в процессе которого он поднимается):
 
 ```bash
 docker compose -f deploy/docker-compose.mlflow.yml up -d
 # UI: http://127.0.0.1:8080
 ```
 
-Перед запуском должны существовать Triton model repository (путь из `TRITON_MODEL_REPOSITORY`, по умолчанию `../artifacts/triton_repo`), `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json` (только для чтения).
+Перед запуском должны существовать Triton model repository (путь из `TRITON_MODEL_REPOSITORY`, по умолчанию `../artifacts/triton_repo`), `data/classes/classes.json`; API/worker монтируют каталог классов, а worker — ещё и `artifacts/model_metadata.json`.
 
 ## Infer
 
 ### CLI
+
+Доступны варианты:
 
 ```bash
 # Через Triton (по умолчанию)
@@ -302,47 +307,6 @@ poetry run pdc smoke-test
 ```
 
 CLI печатает JSON с `status`, `label`, `crop_id`, `condition_id`, вероятностями `top_k`, `warnings` и `inference_ms`.
-
-### Triton HTTP
-
-```bash
-curl -X POST http://127.0.0.1:8000/v2/models/plant_disease/infer \
-  -H 'Content-Type: application/json' \
-  -d '{"inputs":[{"name":"input","shape":[1,3,256,256],"datatype":"FP32","data":[...]}]}'
-```
-
-Клиентская обёртка находится в `plant_diseases_classification/inference/triton_backend.py`; она проверяет `is_server_live()` и `is_model_ready()` перед первым запросом.
-
-### Web API
-
-```bash
-curl -F 'file=@leaf-512x512.jpg' http://127.0.0.1:8081/api/v1/predictions
-# {"request_id":"...","status":"processing","report_url":"/api/v1/predictions/..."}
-
-curl http://127.0.0.1:8081/api/v1/predictions/<request_id>
-curl http://127.0.0.1:8081/api/v1/model
-curl http://127.0.0.1:8081/api/v1/classes
-```
-
-Frontend в dev-режиме проксирует `/api` на `http://localhost:8081`:
-
-```bash
-cd frontend
-npm run dev        # http://localhost:5173
-npm run dev:mock   # MSW-моки без backend
-```
-
-### Worker
-
-```bash
-# Локально, с Triton на 127.0.0.1:8000
-poetry run pdc serve-worker
-
-# Один цикл (для отладки)
-poetry run pdc serve-worker --once=true
-```
-
-Worker читает `q:jobs`, проверяет актуальность отчёта, вызывает Triton, публикует результат в `q:results`, повторяет до 3 раз и отправляет неисправимые задачи в dead-letter. Heartbeat доступен по ключу `worker:heartbeat`.
 
 ## Структура репозитория
 
@@ -363,4 +327,3 @@ plots/                           графики обучения и тестов
 tests/                           pytest
 commands.py                      единая точка входа CLI (Fire + Hydra Compose API)
 ```
-

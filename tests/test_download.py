@@ -6,10 +6,7 @@ from pathlib import Path
 import pytest
 from omegaconf import OmegaConf
 
-from plant_diseases_classification.data.download import (
-    DataUnavailableError,
-    ensure_dataset,
-)
+from plant_diseases_classification.data.download import DataUnavailableError, ensure_dataset
 
 
 def _write_zip(path: Path, entries: dict[str, bytes]) -> Path:

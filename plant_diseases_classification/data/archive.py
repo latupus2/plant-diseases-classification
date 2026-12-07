@@ -334,9 +334,7 @@ def hydrate_dataset(
     if raw_dir.exists():
         if not force:
             existing_classes = (
-                sum(1 for entry in raw_dir.iterdir() if entry.is_dir())
-                if raw_dir.is_dir()
-                else 0
+                sum(1 for entry in raw_dir.iterdir() if entry.is_dir()) if raw_dir.is_dir() else 0
             )
             if splits_root is not None and existing_classes >= min_classes:
                 LOGGER.info(
