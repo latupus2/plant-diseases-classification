@@ -60,3 +60,6 @@ known_first_party = ["plant_diseases_classification"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+filterwarnings = [
+    "ignore:The ``noload`` loader strategy is deprecated.*:sqlalchemy.exc.SADeprecationWarning",
+]
