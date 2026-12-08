@@ -27,7 +27,7 @@ export default defineConfig([
       globals: { ...globals.browser },
     },
     rules: {
-      // Rule 2 in CLAUDE.md: only src/api talks to the backend.
+      // Only src/api talks to the backend.
       'no-restricted-globals': [
         'error',
         { name: 'fetch', message: 'Call the backend only through src/api/.' },

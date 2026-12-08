@@ -125,7 +125,6 @@ Other screens and features:
 
 ```
 ml-ops-ui/
-├─ .claude/launch.json        # dev-server presets for Claude Code (ui-dev, ui-dev-mocked)
 ├─ public/
 │  ├─ examples/               # reserved for good/bad photo examples (empty, kept by .gitkeep)
 │  └─ mockServiceWorker.js    # MSW worker, generated; used only by `npm run dev:mock`
@@ -163,7 +162,6 @@ ml-ops-ui/
 ├─ docker-compose.yml         # runs only the UI container
 ├─ .env.example / .env.mock
 ├─ eslint.config.js · .prettierrc.json · playwright.config.ts · vite.config.ts
-├─ CLAUDE.md
 └─ README.md
 ```
 

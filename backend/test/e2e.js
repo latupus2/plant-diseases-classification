@@ -156,7 +156,7 @@ async function main() {
     if (!healthy) throw new Error(`server did not become healthy:\n${serverLog}`);
     console.log('server is up, running checks...\n');
 
-    // --- GET /api/v1/model ---
+    // GET /api/v1/model
     const model = await request(PORT, 'GET', '/api/v1/model');
     check(
       'GET /model: 200 + name/version',
@@ -172,7 +172,7 @@ async function main() {
       model.json.input,
     );
 
-    // --- GET /api/v1/classes ---
+    // GET /api/v1/classes
     const classes = await request(PORT, 'GET', '/api/v1/classes');
     check(
       'GET /classes: 200 + version/crops/conditions',
@@ -183,7 +183,7 @@ async function main() {
       classes.json && classes.json.version,
     );
 
-    // --- Валидный upload 512x512 ---
+    // Валидный upload 512x512
     const jpg512 = makeJpeg(512);
     const up = await uploadFile(PORT, 'leaf.jpg', jpg512);
     check(
@@ -195,7 +195,7 @@ async function main() {
     const filePath = path.join(tmpDir, `${id}.jpg`);
     check('файл сохранён на диске', fs.existsSync(filePath));
 
-    // --- Задача попала в брокер ---
+    // Задача попала в брокер
     const jobItem = await r.brPop([config.queueJobs], 5);
 
     check('job в очереди q:jobs', !!jobItem, jobItem);
@@ -214,7 +214,7 @@ async function main() {
       job,
     );
 
-    // --- Отчёт до результата: processing ---
+    // Отчёт до результата: processing
     const rep1 = await request(PORT, 'GET', `/api/v1/predictions/${id}`);
     check(
       'report до результата: processing',
@@ -222,7 +222,7 @@ async function main() {
       rep1.json,
     );
 
-    // --- Эмулируем внешний сервис обработки ---
+    // Эмулируем внешний сервис обработки
     await r.lPush(
       config.queueResults,
       JSON.stringify({
@@ -261,12 +261,12 @@ async function main() {
     const ttl = await r.ttl(`pred:${id}`);
     check(`TTL результата ~24h (получено ${ttl}s)`, ttl > 80000 && ttl <= 86400, ttl);
 
-    // --- Невалидный: PNG под видом JPG ---
+    // Невалидный: PNG под видом JPG
     const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
     const upPng = await uploadFile(PORT, 'fake.jpg', png);
     check('POST png: 400', upPng.status === 400, upPng.json);
 
-    // --- Невалидный: неподдерживаемый размер 300x300 ---
+    // Невалидный: неподдерживаемый размер 300x300
     const jpg300 = makeJpeg(300);
     const up300 = await uploadFile(PORT, 'wrong.jpg', jpg300);
     check(
@@ -275,11 +275,11 @@ async function main() {
       up300.json,
     );
 
-    // --- Отсутствует поле file ---
+    // Отсутствует поле file
     const noField = await request(PORT, 'POST', '/api/v1/predictions', 'hello');
     check('POST без файла: 400', noField.status === 400, noField.json);
 
-    // --- Неизвестный id ---
+    // Неизвестный id
     const unknown = await request(
       PORT,
       'GET',
@@ -287,7 +287,7 @@ async function main() {
     );
     check('GET неизвестный id: 404', unknown.status === 404, unknown.json);
 
-    // --- Поток unsupported ---
+    // Поток unsupported
     const up2 = await uploadFile(PORT, 'u.jpg', makeJpeg(256));
     const id2 = up2.json.request_id;
     await r.brPop([config.queueJobs], 5); // забираем job
@@ -312,7 +312,7 @@ async function main() {
       repU && repU.json,
     );
 
-    // --- Poison message -> dead letter ---
+    // Poison message -> dead letter
     await r.lPush(config.queueResults, 'not-a-json{{{');
     await sleep(1500);
     const deadLen = await r.lLen(config.queueDeadLetter);

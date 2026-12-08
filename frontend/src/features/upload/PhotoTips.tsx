@@ -22,7 +22,7 @@ const AVOID = [
   'Strong shadows or glare',
 ];
 
-/** Static guidance shown before upload. Deliberately not interactive (spec §7). */
+/** Static guidance shown before upload. */
 export function PhotoTips() {
   return (
     <Card variant="outlined" component="section" aria-labelledby="photo-tips-title">

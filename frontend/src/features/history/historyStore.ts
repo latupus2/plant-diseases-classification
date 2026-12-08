@@ -1,4 +1,4 @@
-// Client-side history (CLAUDE.md rule 9): a capped list in localStorage.
+// Client-side history: a capped list in localStorage.
 // Every storage access is wrapped in try/catch: private mode, disabled storage or
 // a full quota must never break the app, history just stays empty.
 
