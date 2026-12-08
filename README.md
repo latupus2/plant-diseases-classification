@@ -111,6 +111,23 @@ cd backend && npm test && cd ..
 docker stop pdc-redis-e2e
 ```
 
+### Готовая модель
+
+В связи с тем, что полноценное обучение модели "с нуля" представляется делом очень долгим и не особо то нужным, предлагается скачать уже обученные веса модели по следующей ссылке:
+
+```
+https://huggingface.co/dizelplay2/plant-diseases-classification/resolve/main/best.ckpt
+```
+
+Данную модель необходимо положить в plant-diseases-classification\artifacts\checkpoints\ и шаг с обучением можно будет пропустить. Дополнительно отмечу, что во время проведения обучения есть риск перезаписи этих весов. Поэтому, если планируется проверка обучения модели, следует сохранить веса в другое место и не забыть изменить путь к ним в комманде:
+
+```bash
+poetry run pdc export-onnx --config_name=export_onnx \
+  checkpoint=artifacts/checkpoints/best.ckpt
+```
+
+На этапе преобразования в ONNX
+
 ### Данные и DVC
 
 DVC-метаданные (`data/raw.dvc`, `data/splits.dvc`) лежат в репозитории, но default remote в `.dvc/config` — локальный путь `../../dvc-storage` (каталог вне репозитория). Он не попадает в Git и недоступен при обычном клоне с GitHub, поэтому `dvc pull` на свежем клоне сработает только там, где этот remote настроен.
