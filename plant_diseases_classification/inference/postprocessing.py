@@ -11,6 +11,7 @@ from plant_diseases_classification.inference.types import ClassScore, Prediction
 
 
 def softmax(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
+    """Numerically stable softmax with optional temperature scaling."""
     values = np.asarray(logits, dtype=np.float64)
     scale = float(temperature) if temperature and float(temperature) > 0.0 else 1.0
     scaled = values / scale
@@ -30,6 +31,11 @@ def joint_probabilities(
     temperature_crop: float,
     temperature_condition: float,
 ) -> np.ndarray:
+    """Combine both heads into one probability per condition.
+
+    The crop head gates each group of conditions, and the condition head is
+    renormalized inside that group, which mirrors how the model is evaluated.
+    """
     crop_probabilities = softmax(crop_logits, temperature_crop)
     condition_probabilities = softmax(condition_logits, temperature_condition)
     if crop_probabilities.size != class_space.num_crops:
@@ -71,6 +77,12 @@ def build_prediction(
     top_k: int,
     thresholds: Mapping[str, Any],
 ) -> Prediction:
+    """Build the serving ``Prediction`` from a condition probability vector.
+
+    The ``uncertain`` and ``ok`` thresholds from ``thresholds`` decide whether
+    the result is ``unsupported``, ``uncertain`` or ``ok``; the ``top_k`` most
+    likely labels are included.
+    """
     values = np.asarray(probabilities, dtype=np.float64).reshape(-1)
     if values.size != class_space.num_conditions:
         raise ValueError(

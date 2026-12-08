@@ -17,6 +17,7 @@ def as_path(value: str | Path) -> Path:
 
 
 def relative_to_project(path: str | Path) -> Path:
+    """Resolve a relative path against the project root; keep absolute paths."""
     candidate = Path(path)
     if candidate.is_absolute():
         return candidate

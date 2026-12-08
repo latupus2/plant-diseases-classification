@@ -15,6 +15,7 @@ export function parseSquareSizes(sizes: string[]): number[] {
   return [...new Set(sides)].sort((a, b) => a - b);
 }
 
+/** Map ``/model`` DTO to the UI model summary. */
 export function toModelSummary(dto: ModelInfo): ModelSummary {
   return {
     name: dto.name,
@@ -25,6 +26,7 @@ export function toModelSummary(dto: ModelInfo): ModelSummary {
   };
 }
 
+/** Map ``/classes`` DTO to the UI class catalog. */
 export function toClassCatalog(dto: ClassesCatalog): ClassCatalog {
   return {
     version: dto.version,
@@ -39,10 +41,12 @@ export function toClassCatalog(dto: ClassesCatalog): ClassCatalog {
   };
 }
 
+/** Fetch and map the model summary. */
 export async function fetchModelSummary(signal?: AbortSignal): Promise<ModelSummary> {
   return toModelSummary(await apiRequest<ModelInfo>('/api/v1/model', { signal }));
 }
 
+/** Fetch and map the crop/condition catalog. */
 export async function fetchClassCatalog(signal?: AbortSignal): Promise<ClassCatalog> {
   return toClassCatalog(await apiRequest<ClassesCatalog>('/api/v1/classes', { signal }));
 }

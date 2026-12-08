@@ -14,6 +14,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 class OnnxBackend:
+    """ONNX Runtime session exposing the two-head inference interface."""
+
     def __init__(
         self,
         *,
@@ -50,6 +52,7 @@ class OnnxBackend:
         LOGGER.info("ONNX runtime providers: %s", self.session.get_providers())
 
     def infer(self, batch: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """Run one batch and return crop/condition logits for its first row."""
         try:
             outputs = self.session.run(
                 [self.crop_output, self.condition_output],

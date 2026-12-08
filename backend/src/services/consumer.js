@@ -98,6 +98,7 @@ function buildReport(msg, prev) {
   };
 }
 
+/** Validate one raw result message, update the cached report and drop the image. */
 async function processResult(raw) {
   let msg;
   try {
@@ -126,6 +127,7 @@ async function processResult(raw) {
   log.info(`request ${msg.request_id} finished with status "${report.status}"`);
 }
 
+/** Keep popping result messages until the consumer is stopped. */
 async function loop() {
   while (running) {
     let res = null;
@@ -153,6 +155,7 @@ async function loop() {
   }
 }
 
+/** Begin the background result-consumer loop. */
 function start() {
   if (running) return;
   running = true;
@@ -160,6 +163,7 @@ function start() {
   setImmediate(loop);
 }
 
+/** Ask the result-consumer loop to stop. */
 function stop() {
   running = false;
   log.info('consumer stopped');

@@ -5,6 +5,7 @@ import type { ClassScore, PredictionAccepted, PredictionReport } from './types';
 const toScores = (scores: ClassScore[] | undefined): ScoredLabel[] =>
   (scores ?? []).map(({ label, confidence }) => ({ label, confidence }));
 
+/** Map any ld-srv report status to a discriminated UI outcome. */
 export function toPredictionOutcome(dto: PredictionReport): PredictionOutcome {
   const requestId = dto.request_id;
   switch (dto.status) {
@@ -54,6 +55,7 @@ export async function submitPrediction(image: Blob, signal?: AbortSignal): Promi
   return accepted.request_id;
 }
 
+/** Fetch the current report and map it to a UI outcome. */
 export async function fetchPredictionOutcome(
   requestId: string,
   signal?: AbortSignal,

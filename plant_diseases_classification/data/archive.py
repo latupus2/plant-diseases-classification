@@ -393,6 +393,7 @@ def hydrate_dataset(
 
 
 def _add_to_dvc(project_root: Path, target: Path) -> bool:
+    """Add the restored dataset to the local DVC cache; returns success."""
     try:
         from dvc.repo import Repo
 
@@ -434,6 +435,7 @@ def _log_progress(downloaded: int, total: Optional[int], started: float) -> None
 
 
 def _verify_sha256(path: Path, expected: Optional[str]) -> None:
+    """Verify the archive checksum and delete it on a mismatch."""
     if not expected:
         return
     value = expected.strip().lower()
@@ -450,6 +452,7 @@ def _verify_sha256(path: Path, expected: Optional[str]) -> None:
 
 
 def _safe_extract_zip(source: Path, destination: Path) -> None:
+    """Extract a zip, rejecting members that escape the destination."""
     root = destination.resolve()
     with zipfile.ZipFile(source) as archive:
         for member in archive.infolist():
@@ -460,6 +463,7 @@ def _safe_extract_zip(source: Path, destination: Path) -> None:
 
 
 def _safe_extract_tar(source: Path, destination: Path) -> None:
+    """Extract a tar with the data filter or an explicit path check."""
     with tarfile.open(source) as archive:
         parameters = inspect.signature(archive.extractall).parameters
         if "filter" in parameters:

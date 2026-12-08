@@ -15,6 +15,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def flatten_params(values: Mapping[str, Any], prefix: str = "") -> Dict[str, str]:
+    """Flatten a nested config into dotted ``name -> string`` params."""
     flattened: Dict[str, str] = {}
     for key, value in values.items():
         name = f"{prefix}.{key}" if prefix else str(key)
@@ -34,6 +35,11 @@ def create_run(
     run_name: str,
     tags: Optional[Mapping[str, str]] = None,
 ) -> tuple[MlflowClient, str]:
+    """Create (or reuse) the MLflow experiment and start a new run.
+
+    Logs the resolved Hydra config and its flattened parameters, and returns
+    the tracking client together with the new run id.
+    """
     tracking_uri = str(cfg.mlflow.tracking_uri)
     mlflow.set_tracking_uri(tracking_uri)
     experiment_name = str(cfg.mlflow.experiment_name)
@@ -97,6 +103,7 @@ def log_metrics(
     *,
     step: int = 0,
 ) -> None:
+    """Log numeric metrics in one batch, ignoring non-numeric values."""
     for key, value in metrics.items():
         if isinstance(value, bool):
             client.log_metric(run_id, key, float(value), step=step)
@@ -110,6 +117,7 @@ def log_artifacts(
     paths: list[Path],
     artifact_path: str,
 ) -> None:
+    """Log each existing file in ``paths`` under ``artifact_path``."""
     for path in paths:
         if path.exists():
             client.log_artifact(run_id, str(path), artifact_path=artifact_path)
@@ -121,11 +129,13 @@ def log_directory(
     directory: Path,
     artifact_path: str,
 ) -> None:
+    """Log an entire directory as MLflow artifacts if it exists."""
     if directory.exists():
         client.log_artifacts(run_id, str(directory), artifact_path=artifact_path)
 
 
 def finish_run(client: MlflowClient, run_id: str, status: str = "FINISHED") -> None:
+    """Terminate the run with the given status, logging any failure."""
     try:
         client.set_terminated(run_id, status=status)
     except Exception:

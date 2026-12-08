@@ -25,6 +25,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 class Predictor:
+    """Combine a backend, class space and thresholds into predictions."""
+
     def __init__(
         self,
         *,
@@ -49,6 +51,7 @@ class Predictor:
 
     @property
     def info(self) -> Dict[str, Any]:
+        """Model metadata and thresholds exposed to the backend API."""
         return {
             "name": self.model_name,
             "version": self.model_version,
@@ -63,6 +66,7 @@ class Predictor:
         }
 
     def predict(self, image: Image.Image, top_k: Optional[int] = None) -> Prediction:
+        """Preprocess a PIL image, run the backend and build a prediction."""
         if not isinstance(image, Image.Image):
             raise TypeError("predict expects a PIL.Image.Image")
         started = time.perf_counter()
@@ -115,6 +119,7 @@ def _resolve_classes_file(data_cfg: DictConfig) -> Path:
 
 
 def load_predictor(cfg: DictConfig, backend: Optional[str] = None) -> Predictor:
+    """Create a Predictor for the configured ``triton`` or ``onnx`` backend."""
     inference_cfg = cfg.inference
     backend_name = str(backend or inference_cfg.backend).lower()
     class_space = load_class_space(_resolve_classes_file(cfg.data))

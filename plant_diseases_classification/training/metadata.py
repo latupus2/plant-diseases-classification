@@ -15,6 +15,7 @@ from plant_diseases_classification.paths import PROJECT_ROOT, ensure_directory
 
 
 def git_commit_id() -> str:
+    """Return the current git commit hash, or ``unknown`` outside a repository."""
     try:
         result = subprocess.run(
             ["git", "rev-parse", "HEAD"],
@@ -30,6 +31,7 @@ def git_commit_id() -> str:
 
 
 def git_is_dirty() -> bool:
+    """Return whether the working tree has uncommitted changes."""
     try:
         result = subprocess.run(
             ["git", "status", "--porcelain"],
@@ -51,6 +53,11 @@ def build_metadata(
     metrics: Optional[Dict[str, Any]] = None,
     checkpoint: Optional[str] = None,
 ) -> Dict[str, Any]:
+    """Build the model metadata shared by export and serving.
+
+    Includes class counts, preprocessing parameters, temperatures, thresholds,
+    the checkpoint, optional metrics and the current git state.
+    """
     metadata = {
         "name": str(cfg.model.name),
         "version": str(cfg.model.get("version", "1.0.0")),
@@ -84,6 +91,7 @@ def build_metadata(
 
 
 def write_metadata(metadata: Dict[str, Any], output_file: Path) -> Path:
+    """Write metadata as pretty JSON, creating the parent directory."""
     path = Path(output_file)
     ensure_directory(path.parent)
     with path.open("w", encoding="utf-8") as handle:
@@ -93,6 +101,7 @@ def write_metadata(metadata: Dict[str, Any], output_file: Path) -> Path:
 
 
 def read_metadata(path: Path) -> Dict[str, Any]:
+    """Read metadata JSON, returning an empty dict when the file is absent."""
     file_path = Path(path)
     if not file_path.is_file():
         return {}
@@ -102,6 +111,7 @@ def read_metadata(path: Path) -> Dict[str, Any]:
 
 
 def update_metadata(path: Path, **updates: Any) -> Dict[str, Any]:
+    """Merge ``updates`` into the metadata file and return the result."""
     metadata = read_metadata(path)
     metadata.update(updates)
     write_metadata(metadata, path)

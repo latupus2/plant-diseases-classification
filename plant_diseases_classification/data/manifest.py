@@ -64,6 +64,11 @@ def build_manifest(
     class_space: ClassSpace,
     output_file: Path,
 ) -> pd.DataFrame:
+    """Convert the frozen split CSV into the canonical manifest columns.
+
+    Keeps only train/val/test rows, resolves crop and condition ids from the
+    class space, and fails if any listed image is missing on disk.
+    """
     frame = pd.read_csv(split_file, dtype=str)
     required = {"path", "label", "split"}
     missing_columns = required - set(frame.columns)
@@ -120,11 +125,18 @@ def _build_stats(manifest: pd.DataFrame, split_file: Path, output_file: Path) ->
 
 
 def load_manifest(path: Path, split: str) -> pd.DataFrame:
+    """Read the manifest and return only the rows for ``split``."""
     frame = pd.read_csv(path, dtype=str)
     return frame[frame["split"] == split].reset_index(drop=True)
 
 
 class PlantDiseaseDataset(Dataset):
+    """Manifest-backed dataset returning images with crop/condition targets.
+
+    ``max_images_per_class`` optionally subsamples each label deterministically
+    using ``seed``; this is what the fast configurations rely on.
+    """
+
     def __init__(
         self,
         manifest_file: Path,
@@ -155,6 +167,7 @@ class PlantDiseaseDataset(Dataset):
         return len(self.frame)
 
     def __getitem__(self, index: int) -> Dict[str, Any]:
+        """Load one image, retrying a few random rows if it is unreadable."""
         last_error: Optional[Exception] = None
         attempts = min(3, len(self.frame))
         for attempt in range(attempts):
@@ -183,6 +196,7 @@ class PlantDiseaseDataset(Dataset):
 
 
 def seed_worker(worker_id: int) -> None:
+    """Seed Python and NumPy RNGs so DataLoader workers are reproducible."""
     worker_seed = torch.initial_seed() % (2**32)
     np.random.seed(worker_seed)
     random.seed(worker_seed)
@@ -195,6 +209,7 @@ def make_dataset(
     split: str,
     training: bool,
 ) -> PlantDiseaseDataset:
+    """Build a dataset for ``split`` with the matching train/eval transform."""
     manifest_file = Path(cfg.data.manifest_file)
     if not manifest_file.is_file():
         raise FileNotFoundError(
@@ -219,10 +234,12 @@ def make_dataset(
 
 
 def load_class_space_from_config(cfg) -> ClassSpace:
+    """Load the class space referenced by ``cfg.data.classes_file``."""
     return load_class_space(cfg.data.classes_file)
 
 
 def manifest_summary(manifest_file: Path) -> Mapping[str, Any]:
+    """Return row, label and per-split counts for a manifest file."""
     frame = pd.read_csv(manifest_file, dtype=str)
     return {
         "rows": int(len(frame)),

@@ -42,6 +42,7 @@ def _plot_series(axis, values: List[float], label: str, **kwargs: Any) -> None:
 
 
 def save_training_history(history: Dict[str, List[float]], output_dir: Path) -> List[Path]:
+    """Write loss, validation and learning-rate plots plus a history CSV."""
     plt = _pyplot()
     directory = ensure_directory(Path(output_dir))
     written: List[Path] = []
@@ -133,6 +134,7 @@ def save_training_history(history: Dict[str, List[float]], output_dir: Path) -> 
 
 
 def save_test_plots(metrics: Dict[str, Any], labels: Sequence[str], output_dir: Path) -> List[Path]:
+    """Write the confusion matrix, reliability diagram and worst-class F1 plot."""
     plt = _pyplot()
     directory = ensure_directory(Path(output_dir))
     written: List[Path] = []
@@ -204,6 +206,7 @@ def save_test_plots(metrics: Dict[str, Any], labels: Sequence[str], output_dir: 
 
 
 def save_top_confusions(metrics: Dict[str, Any], output_dir: Path, limit: int = 25) -> Path | None:
+    """Plot the most frequent confusions, or return ``None`` when there are none."""
     rows = metrics.get("top_confusions") or []
     if not rows:
         return None

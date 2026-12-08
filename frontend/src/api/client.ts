@@ -22,6 +22,7 @@ export class ApiError extends Error {
   }
 }
 
+/** Narrow an unknown thrown value to :class:`ApiError`. */
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }

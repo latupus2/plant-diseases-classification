@@ -12,6 +12,8 @@ from plant_diseases_classification.data.manifest import make_dataset, seed_worke
 
 
 class PlantDiseaseDataModule(pl.LightningDataModule):
+    """Build train/val/test loaders from the frozen manifest split."""
+
     def __init__(self, cfg, class_space: ClassSpace):
         super().__init__()
         self.cfg = cfg
@@ -21,6 +23,7 @@ class PlantDiseaseDataModule(pl.LightningDataModule):
         self.test_dataset = None
 
     def setup(self, stage: Optional[str] = None) -> None:
+        """Create only the datasets needed for the requested stage."""
         if stage in (None, "fit") and self.train_dataset is None:
             self.train_dataset = make_dataset(
                 self.cfg, self.class_space, split="train", training=True
@@ -33,6 +36,7 @@ class PlantDiseaseDataModule(pl.LightningDataModule):
             )
 
     def _loader(self, dataset, *, shuffle: bool) -> DataLoader:
+        """Wrap a dataset in a loader configured from ``cfg.data``."""
         num_workers = int(self.cfg.data.num_workers)
         return DataLoader(
             dataset,

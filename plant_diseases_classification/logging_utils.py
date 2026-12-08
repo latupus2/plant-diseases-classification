@@ -10,6 +10,8 @@ from typing import Any, Dict
 
 
 class JsonFormatter(logging.Formatter):
+    """Render log records as one JSON object per line."""
+
     def format(self, record: logging.LogRecord) -> str:
         payload: Dict[str, Any] = {
             "ts": datetime.fromtimestamp(record.created, tz=timezone.utc)
@@ -28,6 +30,8 @@ class JsonFormatter(logging.Formatter):
 
 
 class TextFormatter(logging.Formatter):
+    """Human-readable formatter that appends ``key=value`` extra fields."""
+
     def __init__(self) -> None:
         super().__init__("%(asctime)s %(levelname)-7s %(name)s %(message)s")
 
@@ -41,6 +45,7 @@ class TextFormatter(logging.Formatter):
 
 
 def setup_logging(level: str = "INFO", json_mode: bool = False) -> logging.Logger:
+    """Reconfigure the root logger to write to stdout in text or JSON form."""
     root = logging.getLogger()
     for handler in list(root.handlers):
         root.removeHandler(handler)
@@ -53,4 +58,5 @@ def setup_logging(level: str = "INFO", json_mode: bool = False) -> logging.Logge
 
 
 def log_event(logger: logging.Logger, level: int, message: str, **fields: Any) -> None:
+    """Log ``message`` with structured ``fields`` attached to the record."""
     logger.log(level, message, extra={"fields": fields})

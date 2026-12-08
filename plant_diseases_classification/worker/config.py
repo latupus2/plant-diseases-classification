@@ -11,6 +11,8 @@ from omegaconf import DictConfig
 
 @dataclass(frozen=True)
 class WorkerConfig:
+    """Redis, queue, retry and heartbeat settings for the serving worker."""
+
     redis_url: str = "redis://localhost:6379/0"
     queue_jobs: str = "q:jobs"
     queue_results: str = "q:results"
@@ -33,6 +35,7 @@ class WorkerConfig:
 
     @classmethod
     def from_config(cls, cfg: DictConfig) -> "WorkerConfig":
+        """Build and validate the settings from the Hydra ``worker`` group."""
         upload_dir = cfg.get("upload_dir")
         settings = cls(
             redis_url=str(cfg.redis_url),
@@ -59,6 +62,7 @@ class WorkerConfig:
         return settings
 
     def validate(self) -> None:
+        """Raise ``ValueError`` if a setting is out of its valid range."""
         if not self.redis_url:
             raise ValueError("worker.redis_url must not be empty")
         if self.top_k < 1:
@@ -77,6 +81,7 @@ class WorkerConfig:
             raise ValueError("worker.model_load_timeout must be > 0")
 
     def as_log_fields(self) -> dict[str, Any]:
+        """Return the queue settings useful in structured log records."""
         return {
             "redis_url": self.redis_url,
             "queue_jobs": self.queue_jobs,

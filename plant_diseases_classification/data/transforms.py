@@ -47,6 +47,10 @@ def _random_resized_crop(
     scale: Sequence[float],
     ratio: Sequence[float],
 ) -> Image.Image:
+    """Random crop by area scale and aspect ratio, then resize to ``size``.
+
+    Falls back to a center crop if no valid crop is found in ten attempts.
+    """
     width, height = image.size
     area = width * height
     for _attempt in range(10):
@@ -82,6 +86,7 @@ def _apply_color_jitter(
 
 
 def _to_chw(image: Image.Image, mean: Sequence[float], std: Sequence[float]) -> np.ndarray:
+    """Normalize with ``mean``/``std`` and return a contiguous CHW array."""
     array = np.asarray(image, dtype=np.float32) / 255.0
     mean_array = np.asarray(mean, dtype=np.float32)
     std_array = np.asarray(std, dtype=np.float32)
@@ -90,6 +95,8 @@ def _to_chw(image: Image.Image, mean: Sequence[float], std: Sequence[float]) -> 
 
 
 class EvalTransform:
+    """Deterministic resize-shortest-side, center-crop and normalize to CHW."""
+
     def __init__(self, image_size: int, mean: Sequence[float], std: Sequence[float]):
         self.image_size = int(image_size)
         self.mean = tuple(float(value) for value in mean)
@@ -103,6 +110,8 @@ class EvalTransform:
 
 
 class TrainTransform:
+    """Configurable augmentation pipeline producing a normalized CHW array."""
+
     def __init__(self, cfg: Mapping[str, Any]):
         self.image_size = int(cfg["image_size"])
         self.mean = tuple(float(value) for value in cfg["mean"])
@@ -129,8 +138,10 @@ class TrainTransform:
 
 
 def build_train_transform(cfg: Mapping[str, Any]) -> TrainTransform:
+    """Create the training transform from the data config."""
     return TrainTransform(cfg)
 
 
 def build_eval_transform(cfg: Mapping[str, Any]) -> EvalTransform:
+    """Create the deterministic evaluation transform from the data config."""
     return EvalTransform(int(cfg["image_size"]), cfg["mean"], cfg["std"])

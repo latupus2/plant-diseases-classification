@@ -26,6 +26,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 class _ExportWrapper(torch.nn.Module):
+    """Expose only the two logits tensors expected by the ONNX graph."""
+
     def __init__(self, model: ResNet50TwoHead) -> None:
         super().__init__()
         self.model = model
@@ -41,6 +43,7 @@ def _export_to_onnx(
     output_file: Path,
     cfg: DictConfig,
 ) -> None:
+    """Write the wrapper to ONNX using names, opset and dynamic axes from config."""
     kwargs = {
         "input_names": [str(cfg.export.input_name)],
         "output_names": [
@@ -71,6 +74,7 @@ def _validate_onnx(
     dummy_input: torch.Tensor,
     cfg: DictConfig,
 ) -> Dict[str, float]:
+    """Run the ONNX file and assert its logits match PyTorch within tolerances."""
     import onnx
     import onnxruntime as ort
 
@@ -105,6 +109,7 @@ def _validate_onnx(
 
 
 def export_onnx(cfg: DictConfig) -> Path:
+    """Export the checkpoint to ONNX, validate it and record it in metadata."""
     checkpoint = Path(str(cfg.checkpoint))
     if not checkpoint.is_file():
         raise FileNotFoundError(

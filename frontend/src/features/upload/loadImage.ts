@@ -19,6 +19,7 @@ export function isAcceptedImageFile(file: File): boolean {
   return ACCEPTED_EXTENSIONS.test(file.name);
 }
 
+/** Decode a file into an object URL plus its EXIF-oriented size. */
 export async function loadImage(file: File): Promise<LoadedImage> {
   const url = URL.createObjectURL(file);
   const image = new Image();

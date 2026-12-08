@@ -7,6 +7,7 @@ const storage = require('./lib/storage');
 const consumer = require('./services/consumer');
 const createApp = require('./app');
 
+/** Start Redis, the result consumer, the cleanup timer and the HTTP server. */
 async function main() {
   await storage.ensureDir();
 

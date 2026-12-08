@@ -7,14 +7,17 @@ const path = require('path');
 const config = require('../config');
 const log = require('./log');
 
+/** Create the upload directory if it does not exist. */
 async function ensureDir() {
   await fsp.mkdir(config.uploadDir, { recursive: true });
 }
 
+/** Absolute path of the stored image for ``requestId``. */
 function filePath(requestId) {
   return path.join(config.uploadDir, `${requestId}.jpg`);
 }
 
+/** Persist an uploaded JPEG under the request id. */
 async function save(requestId, buffer) {
   await fsp.writeFile(filePath(requestId), buffer);
 }

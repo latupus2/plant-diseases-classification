@@ -17,6 +17,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _model_config_text(cfg: DictConfig, class_space) -> str:
+    """Render the ``config.pbtxt`` describing inputs, outputs and the instance group."""
     model_name = str(cfg.triton.model_name)
     platform = str(cfg.triton.platform)
     max_batch = int(cfg.triton.max_batch_size)
@@ -54,6 +55,11 @@ instance_group [
 
 
 def build_triton_repo(cfg: DictConfig) -> Path:
+    """Copy the chosen model into a Triton repository layout.
+
+    Writes ``<model>/1/<file>``, ``config.pbtxt`` and a copy of ``classes.json``,
+    then records the repository in the metadata.
+    """
     backend = str(cfg.triton.backend).lower()
     source = Path(str(cfg.get("onnx_model", "")))
     model_filename = str(cfg.triton.model_filename)
@@ -95,6 +101,7 @@ def build_triton_repo(cfg: DictConfig) -> Path:
 
 
 def repository_summary(repository: Path) -> Dict[str, str]:
+    """List the repository files as a comma-separated string."""
     repository = Path(repository)
     files = sorted(
         str(path.relative_to(repository)).replace("\\", "/")

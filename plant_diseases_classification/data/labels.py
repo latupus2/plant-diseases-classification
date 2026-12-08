@@ -33,6 +33,12 @@ def _display_name(identifier: str) -> str:
 
 @dataclass
 class ClassSpace:
+    """Crop and condition catalogue with label-to-index lookups.
+
+    ``conditions`` is the flat list of every ``crop___condition`` label, so its
+    order defines the model's output classes; ``crops`` groups them by crop.
+    """
+
     version: str
     crops: List[Dict[str, Any]]
     conditions: List[Dict[str, Any]]
@@ -65,6 +71,7 @@ class ClassSpace:
 
 
 def load_class_space(path: str | Path) -> ClassSpace:
+    """Read and validate a ``classes.json`` file."""
     file_path = Path(path)
     if not file_path.is_file():
         raise FileNotFoundError(
@@ -81,6 +88,7 @@ def load_class_space(path: str | Path) -> ClassSpace:
 
 
 def validate_class_space(data: Mapping[str, Any], *, source: str = "classes") -> None:
+    """Raise :class:`LabelSpaceError` if the class-space mapping is malformed."""
     for key in ("version", "crops", "conditions"):
         if key not in data:
             raise LabelSpaceError(f"{source} is missing required key: {key}")
@@ -115,7 +123,11 @@ def build_class_space(
     *,
     version: str,
 ) -> ClassSpace:
-    """Build the class space directly from the dataset directory names."""
+    """Build the class space directly from the dataset directory names.
+
+    Each directory must be named ``crop___condition``. The result is validated,
+    written to ``output_file`` and returned.
+    """
     raw_path = Path(raw_dir)
     if not raw_path.is_dir():
         raise FileNotFoundError(f"Raw dataset is missing: {raw_path}")

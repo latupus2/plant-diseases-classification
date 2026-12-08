@@ -31,6 +31,7 @@ class ImageLoadError(ModelError):
 
 
 def apply_exif_orientation(image: Image.Image) -> Image.Image:
+    """Rotate/flip according to EXIF, falling back to the raw orientation tag."""
     try:
         return ImageOps.exif_transpose(image)
     except Exception:
@@ -44,6 +45,10 @@ def apply_exif_orientation(image: Image.Image) -> Image.Image:
 
 
 def load_image(path: Path, *, max_pixels: int = DEFAULT_MAX_PIXELS) -> Image.Image:
+    """Open an image, apply EXIF orientation, return an RGB copy.
+
+    Rejects files that cannot be decoded or exceed ``max_pixels``.
+    """
     file_path = Path(path)
     if not file_path.is_file():
         raise ImageLoadError(f"file not found: {file_path}")
@@ -64,6 +69,7 @@ def load_image(path: Path, *, max_pixels: int = DEFAULT_MAX_PIXELS) -> Image.Ima
 
 
 def compute_warnings(image: Image.Image, warn_cfg: Mapping[str, Any]) -> List[str]:
+    """Return quality flags such as ``low_resolution``, ``blurry`` and ``too_dark``."""
     warnings: List[str] = []
     width, height = image.size
     if min(width, height) < int(warn_cfg.get("low_resolution_min_side", 384)):
@@ -109,6 +115,7 @@ def prepare_batch(
     mean: Sequence[float],
     std: Sequence[float],
 ) -> np.ndarray:
+    """Apply the eval transform and add a leading batch dimension."""
     transform = build_eval_transform(image_size, mean, std)
     array = transform(image)
     return np.ascontiguousarray(array[None, ...], dtype=np.float32)

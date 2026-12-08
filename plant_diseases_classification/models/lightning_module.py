@@ -14,6 +14,7 @@ from plant_diseases_classification.models.resnet50_twohead import ResNet50TwoHea
 
 
 def _metric_collection(num_classes: int) -> MetricCollection:
+    """Accuracy, macro-F1 and top-3 metrics for one classification head."""
     return MetricCollection(
         {
             "accuracy": MulticlassAccuracy(num_classes=num_classes, average="micro"),
@@ -24,6 +25,13 @@ def _metric_collection(num_classes: int) -> MetricCollection:
 
 
 class PlantDiseaseModule(pl.LightningModule):
+    """LightningModule that trains both heads with a weighted cross-entropy loss.
+
+    The crop and condition losses are combined using ``crop_weight`` and
+    ``condition_weight``; ``label_smoothing`` is shared, and the optimizer is
+    AdamW with a cosine schedule over ``max_epochs``.
+    """
+
     def __init__(
         self,
         *,
@@ -78,6 +86,7 @@ class PlantDiseaseModule(pl.LightningModule):
         return self.model(inputs)
 
     def _shared_step(self, batch: Dict[str, Any], stage: str):
+        """Compute the weighted loss, log it and update the stage metrics."""
         images = batch["image"]
         crop_targets = batch["crop_target"]
         condition_targets = batch["condition_target"]
@@ -146,6 +155,7 @@ class PlantDiseaseModule(pl.LightningModule):
         self._test_targets = []
 
     def _log_metrics(self, stage: str) -> None:
+        """Log computed metrics for ``stage`` and its crop head."""
         metrics = getattr(self, f"{stage}_metrics").compute()
         crop_metrics = getattr(self, f"{stage}_crop_metrics").compute()
         for name, value in metrics.items():
@@ -154,6 +164,7 @@ class PlantDiseaseModule(pl.LightningModule):
             self.log(f"{stage}/crop_{name}", value, prog_bar=False)
 
     def configure_optimizers(self):
+        """Use AdamW with a cosine learning-rate schedule per epoch."""
         optimizer = torch.optim.AdamW(
             self.parameters(),
             lr=self.learning_rate,

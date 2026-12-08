@@ -16,6 +16,7 @@ def resolve_image_path(
     *,
     upload_dir: Optional[Union[str, Path]] = None,
 ) -> Path:
+    """Resolve a possibly relative job path against the upload and project dirs."""
     path = Path(raw_path)
     if path.is_absolute():
         return path

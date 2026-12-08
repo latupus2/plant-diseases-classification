@@ -4,6 +4,7 @@ const path = require('path');
 
 require('dotenv').config();
 
+/** Parse a comma-separated list of positive integers, or return the fallback. */
 function parseIntList(value, fallback) {
   if (!value) return fallback;
   const parsed = String(value)
@@ -13,6 +14,7 @@ function parseIntList(value, fallback) {
   return parsed.length > 0 ? parsed : fallback;
 }
 
+/** Parse a positive integer, or return the fallback for invalid input. */
 function toPositiveInt(value, fallback) {
   const num = parseInt(value, 10);
   return Number.isInteger(num) && num > 0 ? num : fallback;

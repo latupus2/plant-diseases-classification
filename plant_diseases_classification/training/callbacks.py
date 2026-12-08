@@ -45,6 +45,7 @@ class EmaCallback(Callback):
         self._live: Optional[OrderedDict[str, torch.Tensor]] = None
 
     def _model_state(self, pl_module: pl.LightningModule) -> OrderedDict[str, torch.Tensor]:
+        """Clone the underlying model's state dict."""
         return OrderedDict(
             (name, value.detach().clone()) for name, value in pl_module.model.state_dict().items()
         )
@@ -54,6 +55,7 @@ class EmaCallback(Callback):
         self._restore_checkpoint_state(trainer, pl_module)
 
     def _restore_checkpoint_state(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        """Load EMA weights from the resumed checkpoint when they match the model."""
         checkpoint_path = getattr(trainer, "ckpt_path", None)
         if not checkpoint_path:
             return
@@ -89,6 +91,7 @@ class EmaCallback(Callback):
         batch: Any,
         batch_idx: int,
     ) -> None:
+        """Update the EMA with a warm-up decay after every training batch."""
         if self._ema is None:
             return
         self._step += 1
@@ -102,12 +105,14 @@ class EmaCallback(Callback):
                     averaged.copy_(value.detach())
 
     def _swap_in(self, pl_module: pl.LightningModule) -> None:
+        """Temporarily replace the live weights with the EMA weights."""
         if self._ema is None:
             return
         self._live = self._model_state(pl_module)
         pl_module.model.load_state_dict(self._ema, strict=True)
 
     def _swap_out(self, pl_module: pl.LightningModule) -> None:
+        """Restore the live weights saved by :meth:`_swap_in`."""
         if self._live is None:
             return
         pl_module.model.load_state_dict(self._live, strict=True)
@@ -131,6 +136,7 @@ class EmaCallback(Callback):
             }
 
     def state_dict(self) -> Dict[str, Any]:
+        """EMA state is saved in the checkpoint, not in Lightning's state."""
         return {}
 
 
@@ -195,6 +201,7 @@ class PlotHistoryCallback(Callback):
             LOGGER.exception("failed to restore the training history from MLflow")
 
     def on_validation_end(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        """Record the epoch metrics and learning rate for the plots."""
         if trainer.sanity_checking:
             return
         metrics = trainer.callback_metrics
@@ -210,6 +217,7 @@ class PlotHistoryCallback(Callback):
 
     @rank_zero_only
     def on_fit_end(self, trainer: pl.Trainer, pl_module: pl.LightningModule) -> None:
+        """Write the training plots and log them to MLflow on rank zero."""
         try:
             paths = save_training_history(self.history, self.plots_dir)
         except Exception:

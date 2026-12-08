@@ -32,6 +32,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def select_device(cfg: DictConfig) -> torch.device:
+    """Resolve ``cfg.device`` to CUDA when requested or available, else CPU."""
     requested = str(cfg.get("device", "auto")).lower()
     if requested == "cuda" or (requested == "auto" and torch.cuda.is_available()):
         return torch.device("cuda")
@@ -43,6 +44,7 @@ def collect_test_predictions(
     class_space: ClassSpace,
     checkpoint: Path,
 ) -> Dict[str, np.ndarray]:
+    """Run the checkpoint over the test split and collect raw predictions."""
     device = select_device(cfg)
     model = load_model_from_checkpoint(
         checkpoint,
@@ -97,6 +99,12 @@ def evaluate_checkpoint(
     write_model_card: bool = True,
     preserve_exports: bool = True,
 ) -> Dict[str, Any]:
+    """Evaluate a checkpoint and write metrics, plots and the model metadata.
+
+    With ``write_model_card`` the model metadata is refreshed (optionally
+    keeping existing export entries for the same checkpoint); when ``client``
+    and ``run_id`` are given the metrics and artifacts are also logged to MLflow.
+    """
     checkpoint_path = Path(checkpoint)
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"Checkpoint not found: {checkpoint_path}")

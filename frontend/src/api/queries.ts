@@ -22,14 +22,17 @@ export const classesQuery = queryOptions({
   staleTime: Infinity,
 });
 
+/** Query hook for the model summary (cached forever). */
 export function useModelSummary() {
   return useQuery(modelQuery);
 }
 
+/** Query hook for the class catalog (cached forever). */
 export function useClassCatalog() {
   return useQuery(classesQuery);
 }
 
+/** Query options for one prediction; polling is added by the caller. */
 export function predictionQuery(requestId: string) {
   return queryOptions({
     queryKey: queryKeys.prediction(requestId),
@@ -58,6 +61,7 @@ export function usePredictionOutcome(requestId: string, intervalMs: number, acti
   });
 }
 
+/** Mutation hook that uploads one prepared image. */
 export function useSubmitPrediction() {
   return useMutation({ mutationFn: (image: Blob) => submitPrediction(image) });
 }

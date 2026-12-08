@@ -204,6 +204,7 @@ def smoke_test(
 
 
 def _first_test_image(cfg) -> Path:
+    """Pick the first test-split image listed in the manifest."""
     import pandas as pd
 
     manifest = Path(str(cfg.data.manifest_file))
@@ -218,6 +219,7 @@ def _first_test_image(cfg) -> Path:
 
 
 def main() -> None:
+    """Register every command with Fire and start the CLI."""
     _configure_standard_streams()
     fire.Fire(
         {

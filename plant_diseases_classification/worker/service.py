@@ -26,6 +26,11 @@ WARMUP_SIZE = (256, 256)
 
 
 class WorkerService:
+    """Consume ``q:jobs``, score images and publish results to ``q:results``.
+
+    Handles retries, dead-lettering, heartbeat bookkeeping and graceful shutdown.
+    """
+
     def __init__(
         self,
         config: WorkerConfig,
@@ -51,6 +56,7 @@ class WorkerService:
         return self._stop.is_set()
 
     def load_model(self) -> Predictor:
+        """Load the predictor once and log its metadata."""
         if self.predictor is not None:
             return self.predictor
         if self.predictor_cfg is None:
@@ -66,6 +72,7 @@ class WorkerService:
         return self.predictor
 
     def warmup(self) -> None:
+        """Run one dummy prediction so the first real request is not cold."""
         if self.predictor is None:
             raise RuntimeError("model is not loaded")
         image = Image.new("RGB", WARMUP_SIZE, (128, 128, 128))
@@ -99,6 +106,10 @@ class WorkerService:
                     raise RuntimeError("stopped while waiting for the inference backend") from exc
 
     def run(self, once: bool = False) -> None:
+        """Load the model, recover stale jobs and loop until ``stop`` is called.
+
+        With ``once=True`` a single job is processed before returning.
+        """
         self._load_predictor_with_retry()
         self._wait_for_redis()
         try:
@@ -153,6 +164,7 @@ class WorkerService:
         log_event(self.log, logging.INFO, "worker stopped")
 
     def handle_raw(self, raw: str) -> None:
+        """Validate one raw message, skip finished requests and process the job."""
         try:
             job = parse_job(raw)
         except JobError as exc:
@@ -218,6 +230,7 @@ class WorkerService:
         self.process_job(job)
 
     def process_job(self, job: Job) -> None:
+        """Load the image, run the predictor and publish the result or failure."""
         started = time.perf_counter()
         try:
             path = resolve_image_path(job.path, upload_dir=self.config.upload_dir)
@@ -270,6 +283,7 @@ class WorkerService:
         )
 
     def _handle_failure(self, job: Job, error: object, started: float) -> None:
+        """Retry until ``max_attempts``, then publish a failure and dead-letter it."""
         inference_ms = int((time.perf_counter() - started) * 1000)
         error_text = str(error)
         try:
@@ -338,6 +352,7 @@ class WorkerService:
         )
 
     def _wait_for_redis(self, timeout: float = 30.0) -> None:
+        """Poll Redis until it responds or the timeout expires."""
         deadline = time.monotonic() + timeout
         while True:
             try:
@@ -356,6 +371,7 @@ class WorkerService:
                     raise RuntimeError("stopped while waiting for Redis")
 
     def _heartbeat(self) -> None:
+        """Publish the worker heartbeat, logging failures without stopping."""
         try:
             self.queue.heartbeat(
                 model=self.predictor.model_name if self.predictor else None,

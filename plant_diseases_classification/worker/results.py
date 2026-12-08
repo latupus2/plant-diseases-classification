@@ -63,6 +63,11 @@ def build_result(
     model_name: Optional[str] = None,
     model_version: Optional[str] = None,
 ) -> Dict[str, Any]:
+    """Map a model :class:`Prediction` to the backend result contract.
+
+    ``ok`` becomes ``completed``; ``uncertain`` and ``unsupported`` become
+    ``unsupported`` with a ``null`` prediction and an explanatory error.
+    """
     backend_status = BACKEND_STATUS.get(prediction.status)
     if backend_status is None:
         raise ResultError(f"unknown prediction status: {prediction.status!r}")
@@ -111,6 +116,7 @@ def build_failure(
     model_version: Optional[str] = None,
     inference_ms: int = 0,
 ) -> Dict[str, Any]:
+    """Build the ``failed`` result message for a permanently failed job."""
     return {
         "request_id": job.request_id,
         "status": "failed",

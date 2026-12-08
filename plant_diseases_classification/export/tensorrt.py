@@ -28,6 +28,7 @@ def _trtexec_arguments(
     engine_path: str,
     executable: str = "trtexec",
 ) -> List[str]:
+    """Assemble the ``trtexec`` command line from the export config."""
     image_size = int(cfg.data.image_size)
     arguments = [
         str(executable),
@@ -49,6 +50,7 @@ def _trtexec_arguments(
 
 
 def _run_local(cfg: DictConfig, onnx_file: Path, engine_file: Path) -> None:
+    """Build the engine with a local ``trtexec`` executable."""
     executable = str(cfg.export.get("trtexec", "trtexec"))
     resolved = shutil.which(executable)
     if resolved is None:
@@ -63,6 +65,7 @@ def _run_local(cfg: DictConfig, onnx_file: Path, engine_file: Path) -> None:
 
 
 def _run_docker(cfg: DictConfig, onnx_file: Path, engine_file: Path) -> None:
+    """Build the engine inside the NVIDIA TensorRT container."""
     docker = shutil.which("docker")
     if docker is None:
         raise RuntimeError("docker is not installed")
@@ -92,6 +95,11 @@ def _run_docker(cfg: DictConfig, onnx_file: Path, engine_file: Path) -> None:
 
 
 def export_tensorrt(cfg: DictConfig) -> Path:
+    """Build a TensorRT engine from ONNX and record it in the metadata.
+
+    Tries a local ``trtexec`` first and falls back to Docker when
+    ``export.use_gpu`` is enabled.
+    """
     onnx_file = Path(str(cfg.onnx_model))
     if not onnx_file.is_file():
         raise FileNotFoundError(f"ONNX model not found: {onnx_file}. Run `pdc export-onnx` first.")

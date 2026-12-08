@@ -42,6 +42,8 @@ class _Block(nn.Module):
 
 
 class _Stem(nn.Module):
+    """First conv/pool block, named to match the reference checkpoints."""
+
     def __init__(self) -> None:
         super().__init__()
         self.add_module("0", nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False))
@@ -57,6 +59,8 @@ class _Stem(nn.Module):
 
 
 class _Stages(nn.Module):
+    """The four residual stages of ResNet-50."""
+
     def __init__(self) -> None:
         super().__init__()
         self.stem = _Stem()
@@ -83,6 +87,7 @@ class _Stages(nn.Module):
 
 
 def _geometric_mean(feature: torch.Tensor, degree: float) -> torch.Tensor:
+    """GeM pooling over the spatial dimensions, using a sign-safe power."""
     powered = feature.float().pow(float(degree))
     total = powered.mean(dim=tuple(range(2, feature.dim())))
     root = torch.abs(total) ** (1.0 / float(degree))
@@ -121,6 +126,11 @@ class ResNet50TwoHead(nn.Module):
     def forward(
         self, inputs: torch.Tensor
     ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, torch.Tensor]]:
+        """Return crop logits, condition logits and the raw ``f3``/``f4`` maps.
+
+        The crop head pools ``f4`` with global average pooling; the condition
+        head concatenates GeM-pooled ``f3`` with the same ``f4`` features.
+        """
         features = self.stages.stem(inputs)
         features = self.stages.layer1(features)
         features = self.stages.layer2(features)
@@ -134,6 +144,7 @@ class ResNet50TwoHead(nn.Module):
 
 
 def softmax_temperature(logits: torch.Tensor, temperature: float) -> torch.Tensor:
+    """Softmax with a guard against zero or negative temperature."""
     value = float(temperature) if temperature and float(temperature) > 0 else 1.0
     return torch.softmax(logits / value, dim=-1)
 
@@ -175,6 +186,11 @@ def load_model_from_checkpoint(
     prefer_ema: bool = True,
     device: Optional[str] = None,
 ) -> ResNet50TwoHead:
+    """Build a model and load weights from a Lightning or raw checkpoint.
+
+    Loads onto CPU first, prefers EMA weights when available, then moves the
+    model to ``device`` (auto-detected when omitted) and switches to eval mode.
+    """
     checkpoint = torch.load(str(checkpoint_path), map_location="cpu", weights_only=False)
     state = extract_state_dict(checkpoint, prefer_ema=prefer_ema)
     model = ResNet50TwoHead(

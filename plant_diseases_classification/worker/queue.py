@@ -18,6 +18,8 @@ class QueueError(RuntimeError):
 
 
 class JobQueue:
+    """Redis queues with at-least-once delivery through a processing list."""
+
     def __init__(self, config: WorkerConfig, client: Optional[redis.Redis] = None):
         self.config = config
         self._client = client
@@ -25,6 +27,7 @@ class JobQueue:
 
     @property
     def client(self) -> redis.Redis:
+        """Lazily create the Redis client on first use."""
         if self._client is None:
             self._client = redis.Redis.from_url(
                 self.config.redis_url,
@@ -47,6 +50,7 @@ class JobQueue:
         return bool(self.client.ping())
 
     def claim(self, timeout: Optional[float] = None) -> Optional[str]:
+        """Atomically move one job from ``q:jobs`` to ``q:jobs:processing``."""
         raw = self.client.blmove(
             self.config.queue_jobs,
             self.config.queue_processing,
@@ -57,13 +61,16 @@ class JobQueue:
         return raw if isinstance(raw, str) else None
 
     def ack(self, raw: str) -> None:
+        """Remove a finished job from the processing list."""
         self.client.lrem(self.config.queue_processing, 1, raw)
 
     def requeue(self, raw: str) -> None:
+        """Return a failed job to the front of the jobs queue."""
         self.client.lpush(self.config.queue_jobs, raw)
         self.client.lrem(self.config.queue_processing, 1, raw)
 
     def recover_processing(self) -> int:
+        """Requeue jobs left in processing by a crash; returns how many moved."""
         lock_acquired = self.client.set(
             self.config.recovery_lock_key,
             f"{os.getpid()}:{time.time()}",
@@ -89,10 +96,12 @@ class JobQueue:
         return recovered
 
     def publish_result(self, message: Dict[str, Any]) -> None:
+        """Push a result message onto ``q:results``."""
         payload = json.dumps(message, ensure_ascii=False, separators=(",", ":"))
         self.client.lpush(self.config.queue_results, payload)
 
     def dead_letter(self, raw: str, reason: str) -> None:
+        """Store an unprocessable job with a reason in the dead-letter list."""
         payload = json.dumps(
             {
                 "reason": str(reason),
@@ -105,6 +114,7 @@ class JobQueue:
         self.client.lpush(self.config.queue_dead_letter, payload)
 
     def heartbeat(self, **extra: Any) -> None:
+        """Write a short-lived worker heartbeat key with optional extra fields."""
         payload: Dict[str, Any] = {
             "pid": os.getpid(),
             "ts": datetime.now(timezone.utc).isoformat(),
@@ -117,6 +127,7 @@ class JobQueue:
         )
 
     def attempts(self, request_id: str) -> int:
+        """Return how many times ``request_id`` has been attempted."""
         raw = self.client.hget(self.config.attempts_key, request_id)
         try:
             return int(raw) if raw is not None else 0
@@ -124,14 +135,17 @@ class JobQueue:
             return 0
 
     def increment_attempts(self, request_id: str) -> int:
+        """Increment and return the attempt counter, expiring it after 24 h."""
         value = int(self.client.hincrby(self.config.attempts_key, request_id, 1))
         self.client.expire(self.config.attempts_key, 24 * 3600)
         return value
 
     def clear_attempts(self, request_id: str) -> None:
+        """Drop the attempt counter for a finished request."""
         self.client.hdel(self.config.attempts_key, request_id)
 
     def report_status(self, request_id: str) -> Optional[str]:
+        """Read the cached report status for ``request_id``, if any."""
         raw = self.client.get(f"pred:{request_id}")
         if raw is None:
             return None

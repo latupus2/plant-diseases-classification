@@ -13,6 +13,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 class TritonBackend:
+    """Triton HTTP client exposing the same two-head interface as ONNX."""
+
     def __init__(
         self,
         *,
@@ -44,6 +46,7 @@ class TritonBackend:
         self._check_ready()
 
     def _check_ready(self) -> None:
+        """Fail early if the server or the configured model version is not ready."""
         try:
             if not self.client.is_server_live():
                 raise ModelError(f"Triton server is not live at {self.url}")
@@ -57,6 +60,7 @@ class TritonBackend:
             raise ModelError(f"could not connect to Triton at {self.url}: {exc}") from exc
 
     def infer(self, batch: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """Run one batch and return crop/condition logits for its first row."""
         try:
             tensor = np.ascontiguousarray(batch, dtype=np.float32)
             infer_input = self._httpclient.InferInput(self.input_name, list(tensor.shape), "FP32")

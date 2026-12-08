@@ -20,6 +20,8 @@ class JobError(ValueError):
 
 @dataclass(frozen=True)
 class Job:
+    """A validated ``q:jobs`` message passed to the worker."""
+
     request_id: str
     path: str
     format: str
@@ -30,6 +32,7 @@ class Job:
 
     @classmethod
     def from_message(cls, message: Mapping[str, Any], raw: str = "") -> "Job":
+        """Validate a decoded message and build a :class:`Job`."""
         request_id = message.get("request_id")
         if not isinstance(request_id, str) or not UUID_RE.match(request_id):
             raise JobError("missing or invalid request_id")
@@ -64,6 +67,7 @@ def _optional_positive_int(value: Any, field: str) -> Optional[int]:
 
 
 def parse_job(raw: str) -> Job:
+    """Parse a raw Redis message into a :class:`Job` or raise :class:`JobError`."""
     try:
         data = json.loads(raw)
     except (TypeError, json.JSONDecodeError) as exc:

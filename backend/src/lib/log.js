@@ -5,6 +5,7 @@ const config = require('../config');
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
 const threshold = LEVELS[config.logLevel] !== undefined ? LEVELS[config.logLevel] : LEVELS.info;
 
+/** Print one log line if it passes the configured level threshold. */
 function write(level, message, meta) {
   if (LEVELS[level] < threshold) return;
   let suffix = '';

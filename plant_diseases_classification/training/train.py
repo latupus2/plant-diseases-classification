@@ -33,6 +33,7 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _ensure_data(cfg: DictConfig) -> None:
+    """Download the dataset and build the manifest if it is not present."""
     download_data(cfg)
     classes_file = Path(cfg.data.classes_file)
     manifest_file = Path(cfg.data.manifest_file)
@@ -42,6 +43,7 @@ def _ensure_data(cfg: DictConfig) -> None:
 
 
 def _copy_checkpoint(source: str, destination: Path) -> Path:
+    """Copy a checkpoint unless source and destination are the same file."""
     source_path = Path(source).resolve()
     destination = Path(destination)
     if source_path == destination.resolve():
@@ -66,6 +68,12 @@ def run_training(
     resume: Optional[str] = None,
     run_id: Optional[str] = None,
 ) -> Dict[str, Any]:
+    """Train the two-head model and evaluate the best checkpoint.
+
+    Validates the class counts, creates or resumes an MLflow run, fits with the
+    configured callbacks, copies ``best.ckpt``/``last.ckpt`` and returns the test
+    metrics produced by :func:`evaluate_checkpoint`.
+    """
     pl.seed_everything(int(cfg.training.seed), workers=True)
     _ensure_data(cfg)
     class_space = load_class_space(cfg.data.classes_file)

@@ -4,6 +4,7 @@ const { createClient } = require('redis');
 const config = require('../config');
 const log = require('./log');
 
+/** Create a reconnecting Redis client tagged with ``name`` in log lines. */
 function createRedisClient(name) {
   const client = createClient({
     url: config.redisUrl,
@@ -24,6 +25,7 @@ function createRedisClient(name) {
 const client = createRedisClient('API');
 const consumerClient = createRedisClient('CONSUMER');
 
+/** Connect both the API and consumer clients if they are not open yet. */
 async function connect() {
   if (!client.isOpen) {
     await client.connect();

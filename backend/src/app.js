@@ -10,6 +10,7 @@ const predictionsRouter = require('./routes/predictions');
 const modelRouter = require('./routes/model');
 const classesRouter = require('./routes/classes');
 
+/** Build the Express app: middleware, routes, health check and error handling. */
 function createApp() {
   const app = express();
   app.disable('x-powered-by');

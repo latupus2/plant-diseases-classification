@@ -29,6 +29,7 @@ async function putReport(requestId, report) {
   await client.set(keyFor(requestId), JSON.stringify(report), { EX: config.resultTtlSeconds });
 }
 
+/** Delete the cached report for ``requestId``. */
 async function delReport(requestId) {
   await client.del(keyFor(requestId));
 }
